@@ -157,11 +157,13 @@ THE WEBSITE
 The wishlist. If you join it, the website keeps your email address, the
 devices you picked (if any), and when you signed up. They're kept in a
 private file on our web host (OVHcloud) and used only to email you: once
-to say we got it, and once when Sidekick is out (we also get a short note
-at our own mailbox about each new sign-up). They're never shared or sold. Every email has a link that removes your address at once, or reply
-to it and ask. To stop the form being
-abused, a scrambled (hashed) form of your IP address is kept for one hour;
-the web host also keeps ordinary server logs.
+to say we got it, and once each time a new version of Sidekick is out,
+with your own access code for the downloads (we also get a short note at
+our own mailbox about each new sign-up). They're never shared or sold.
+Every email has a link that removes your address at once, or reply to it
+and ask. To stop the form being abused, a scrambled (hashed) form of your
+IP address is kept for one hour; the web host also keeps ordinary server
+logs.
 
 Visits. The home page counts its visits: per day, how many times it was
 opened, how many different visitors that was (each kept only as a short
@@ -185,7 +187,16 @@ Turnstile for this check, the check page loads it from Cloudflare, which
 then sees your IP address and browser to tell people from bots (see
 Cloudflare's privacy policy).
 
-Apart from that one cookie, the website uses no cookies and no third-party
+Access codes. Sidekick's downloads open with an access code. When you
+enter one, the site counts one use of that code and keeps the time and the
+kind of device (Windows, Mac, Linux, Android or iPhone, from your
+browser's name), and sets one cookie, sk_access, which says only which
+code unlocked this browser (signed, for a year). A personal code sent to
+you by email is kept with your email address, to send you the same one
+again. To stop guessing, a scrambled code of your IP address is kept for
+15 minutes after a wrong code.
+
+Apart from those two cookies, the website uses no cookies and no third-party
 analytics. It remembers your light or
 dark choice and color in your browser (local storage). It loads its fonts
 from Google Fonts, so your browser connects to Google's servers (see
