@@ -246,6 +246,11 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIDEKICK_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          elif [ -n "${{ inputs.release_tag }}" ]; then
+            # A debug-signed APK is what Play Protect blocks as harmful
+            # (4.0.2 shipped one): never release without the real key.
+            echo "::error::Add the ANDROID_KEYSTORE_* secrets before releasing (see README)."
+            exit 1
           fi
 
       - run: flutter pub get
