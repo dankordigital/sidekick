@@ -135,8 +135,8 @@ release. Keep this file for how things work now, not for history.
   CleanMyMac's): a click on the tray / menu-bar icon while Sidekick is in
   the tray turns the same window into a 380×640 panel by the icon
   (`togglePanel`; Mac under the menu bar at the icon, Windows above the
-  taskbar's corner), a solid deep shade of the theme's hue,
-  translucent cards: "Sidekick: Ready", encrypted / ready to receive and
+  taskbar's corner), in the 4.0 look since 4.0.3 (#121212 page, #1c1c1c
+  panels, device tiles in their colours, Lucide icons, Open Sidekick as a white pill): "Sidekick: Ready", encrypted / ready to receive and
   the network, the last file received (Show), every
   paired device with Send / Ping, a "Did you know?" tip, and
   Open Sidekick / Settings / Quit. It takes the focus and closes when it

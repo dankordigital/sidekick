@@ -4,6 +4,9 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 4.0.3
+- **The tray panel in the 4.0 look** (Windows and Mac): the dark page and panels, device tiles in their colours (connected ones first, with Send and Ping), line icons, a green "Ready", and Open Sidekick as a white pill.
+
 ## 4.0.2
 - Messages and files arrive quietly: a sound, no big pop-up; phones show a notification titled with the sender ("MacBook Pro") and what they sent. The sender gets no "Sent" notice; the Chat shows ✓✓ once it's delivered.
 - **Remote's touchpad on phones:** moving a finger up or down moves the
