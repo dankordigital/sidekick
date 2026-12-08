@@ -94,19 +94,16 @@ export const BannerX: React.FC = () => (
   </AbsoluteFill>
 );
 
-/** YouTube banner: 2560×1440, everything inside the 1546×423 middle that every screen shows. */
+/** YouTube banner: 2560×1440. Everything that matters inside the 1235×338 middle ("All devices" in YouTube's cropper). */
 export const BannerYouTube: React.FC = () => (
   <AbsoluteFill style={{ background: PAGE }}>
     <Glow />
-    <div style={{ position: 'absolute', left: 507, top: 508, width: 1546, height: 423, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 48, letterSpacing: -1.5, color: MUTED }}>AirDrop stops at Apple.</div>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 96, lineHeight: 1, letterSpacing: -4, color: TEXT, marginTop: 6 }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
-        <div style={{ marginTop: 22 }}><Platforms size={26} /></div>
-      </div>
-      <Url size={34} />
+    <div style={{ position: 'absolute', left: 662, top: 551, width: 1235, height: 338, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, letterSpacing: -1.2, color: MUTED }}>AirDrop stops at Apple.</div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 96, lineHeight: 1.05, letterSpacing: -4, color: TEXT }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
+      <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 28 }}><Platforms size={24} /><Url size={26} /></div>
     </div>
-    <div style={{ position: 'absolute', right: -40, top: 220, transform: "rotate(5deg)", opacity: 0.9 }}><Phone src="ad40/send_done.png" width={380} /></div>
-    <div style={{ position: 'absolute', left: -80, top: 300, transform: 'rotate(-4deg)', opacity: 0.55 }}><Window width={500} /></div>
+    <div style={{ position: 'absolute', right: 40, top: 260, transform: 'rotate(5deg)', opacity: 0.85 }}><Phone src="ad40/send_done.png" width={380} /></div>
+    <div style={{ position: 'absolute', left: -60, top: 420, transform: 'rotate(-4deg)', opacity: 0.5 }}><Window width={560} /></div>
   </AbsoluteFill>
 );
