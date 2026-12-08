@@ -5,6 +5,17 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## 9 December 2026
+
+- **Discovery restart fixed on macOS and iOS.** `Discovery.start()` closes
+  the socket and binds the same UDP port again (Wi-Fi switch, waking from
+  sleep); on Apple platforms that failed with "address in use" because only
+  `reuseAddress` was set. It now also sets `reusePort` on macOS/iOS (Windows
+  doesn't support it; Linux/Android were fine). The test "discovery restarts
+  cleanly" always failed on a Mac and passed on Linux CI, so it went unseen.
+- Flutter bumped to **3.47.9** in CI (`FLUTTER_VERSION`), matching the
+  owner's new M5 Mac, which now builds macOS, iOS and Android locally.
+
 ## Where we are and what's next (14 November 2026, before /clear)
 
 **Done (13–14 Nov, design only; the Flutter app hasn't changed yet):**

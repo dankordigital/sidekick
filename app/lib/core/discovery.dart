@@ -36,7 +36,16 @@ class Discovery {
   /// switch or waking from sleep the old membership hears nothing).
   Future<void> start() async {
     await stop();
-    final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, port, reuseAddress: true);
+    // On macOS and iOS a UDP port can be bound again right after close (or
+    // next to another listener) only with SO_REUSEPORT; without it the
+    // restart fails with "address in use". Windows doesn't support
+    // reusePort (it throws), and Linux/Android rebind fine without it.
+    final socket = await RawDatagramSocket.bind(
+      InternetAddress.anyIPv4,
+      port,
+      reuseAddress: true,
+      reusePort: Platform.isMacOS || Platform.isIOS,
+    );
     socket.multicastLoopback = false;
     try {
       socket.broadcastEnabled = true;
