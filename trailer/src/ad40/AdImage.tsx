@@ -79,3 +79,34 @@ export const AdSquare: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** Channel banner. X header: 1500×500 (profile picture covers bottom-left). */
+export const BannerX: React.FC = () => (
+  <AbsoluteFill style={{ background: PAGE }}>
+    <Glow />
+    <div style={{ position: 'absolute', left: 520, top: 130, width: 720 }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 44, letterSpacing: -1.4, color: MUTED }}>AirDrop stops at Apple.</div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 76, lineHeight: 1, letterSpacing: -3, color: TEXT, marginTop: 6 }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
+      <div style={{ marginTop: 22 }}><Platforms size={22} /></div>
+      <div style={{ marginTop: 26 }}><Url size={26} /></div>
+    </div>
+    <div style={{ position: 'absolute', right: 40, top: 60, transform: 'rotate(5deg)' }}><Phone src="ad40/send_done.png" width={200} /></div>
+  </AbsoluteFill>
+);
+
+/** YouTube banner: 2560×1440, everything inside the 1546×423 middle that every screen shows. */
+export const BannerYouTube: React.FC = () => (
+  <AbsoluteFill style={{ background: PAGE }}>
+    <Glow />
+    <div style={{ position: 'absolute', left: 507, top: 508, width: 1546, height: 423, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 48, letterSpacing: -1.5, color: MUTED }}>AirDrop stops at Apple.</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 96, lineHeight: 1, letterSpacing: -4, color: TEXT, marginTop: 6 }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
+        <div style={{ marginTop: 22 }}><Platforms size={26} /></div>
+      </div>
+      <Url size={34} />
+    </div>
+    <div style={{ position: 'absolute', right: -40, top: 220, transform: "rotate(5deg)", opacity: 0.9 }}><Phone src="ad40/send_done.png" width={380} /></div>
+    <div style={{ position: 'absolute', left: -80, top: 300, transform: 'rotate(-4deg)', opacity: 0.55 }}><Window width={500} /></div>
+  </AbsoluteFill>
+);
