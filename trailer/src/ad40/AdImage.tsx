@@ -1,0 +1,81 @@
+import React from 'react';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { Icon, Phone } from './Ad40';
+
+// Still images for X (and anywhere else): the video ad's message in one frame.
+// 16:9 (1600×900, X's in-feed size) and square (1080×1080).
+
+const PAGE = '#121212', PANEL = '#1c1c1c', TEXT = '#f2f2f2', MUTED = '#a1a1a6', BLUE = '#5b9dff', AMBER = '#ffc56b', GREEN = '#4fcf86';
+const DISPLAY = 'InterDisplay', BODY = 'Inter';
+
+const Window: React.FC<{ width: number }> = ({ width }) => (
+  <div style={{ width, borderRadius: width * 0.03, overflow: 'hidden', boxShadow: '0 0 0 2px #333 inset, 0 40px 100px #000c', background: PANEL }}>
+    <div style={{ height: width * 0.045, background: '#202020', display: 'flex', alignItems: 'center', gap: width * 0.011, paddingLeft: width * 0.02 }}>
+      {['#ff5f57', '#febc2e', '#28c840'].map((c) => <i key={c} style={{ width: width * 0.015, height: width * 0.015, borderRadius: 99, background: c, display: 'block' }} />)}
+    </div>
+    <Img src={staticFile('ad40/1-devices.png')} style={{ width: '100%', display: 'block' }} />
+  </div>
+);
+
+const Platforms: React.FC<{ size: number }> = ({ size }) => (
+  <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: size, color: MUTED }}>Windows · Mac · Linux · Android · iPhone</div>
+);
+
+const Url: React.FC<{ size: number }> = ({ size }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.5 }}>
+    <Img src={staticFile('ad40/icon.png')} style={{ width: size * 2.2, height: size * 2.2, borderRadius: size * 0.5 }} />
+    <div style={{ padding: `${size * 0.45}px ${size * 0.95}px`, borderRadius: 999, background: '#f0f0f0', color: '#141414', fontFamily: DISPLAY, fontWeight: 800, fontSize: size, letterSpacing: -0.5 }}>getsidekick.app</div>
+  </div>
+);
+
+const Glow: React.FC = () => <AbsoluteFill style={{ background: 'radial-gradient(60% 55% at 72% 45%, #5b9dff1c, transparent 70%), radial-gradient(40% 40% at 20% 85%, #4fcf8612, transparent 70%)' }} />;
+
+/** 1600×900 */
+export const AdWide: React.FC = () => (
+  <AbsoluteFill style={{ background: PAGE }}>
+    <Glow />
+    <div style={{ position: 'absolute', left: 90, top: 110, width: 760 }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 66, lineHeight: 1.02, letterSpacing: -2, color: MUTED }}>AirDrop stops at Apple.</div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 104, lineHeight: 1, letterSpacing: -4, color: TEXT, marginTop: 14 }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
+      <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 30, lineHeight: 1.4, color: '#d6d6d9', marginTop: 30, maxWidth: 640 }}>
+        Send files between your phone and computer, any brand, both ways. Encrypted, no account, no cloud.
+      </div>
+      <div style={{ marginTop: 34 }}><Platforms size={26} /></div>
+      <div style={{ marginTop: 40 }}><Url size={34} /></div>
+    </div>
+    <div style={{ position: 'absolute', right: -120, top: 210, transform: 'rotate(-2deg)' }}><Window width={760} /></div>
+    <div style={{ position: 'absolute', right: 470, top: 120, transform: 'rotate(4deg)' }}><Phone src="ad40/send_done.png" width={300} /></div>
+    {/* the Accept card, floating between them */}
+    <div style={{ position: 'absolute', right: 160, bottom: 40, width: 470, borderRadius: 28, overflow: 'hidden', boxShadow: '0 30px 80px #000d, 0 0 0 2px #ffc56b40', transform: 'rotate(-1deg)' }}>
+      <Img src={staticFile('ad40/request-sheet.png')} style={{ width: '100%', display: 'block' }} />
+    </div>
+  </AbsoluteFill>
+);
+
+/** 1080×1080 */
+export const AdSquare: React.FC = () => {
+  const chips: [string, string, string][] = [['pointer', 'Phone as a touchpad', BLUE], ['code', 'Codes on your computer', GREEN], ['bell', 'Ring your lost phone', AMBER]];
+  return (
+    <AbsoluteFill style={{ background: PAGE }}>
+      <Glow />
+      <div style={{ position: 'absolute', left: 70, right: 70, top: 70 }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 56, lineHeight: 1.02, letterSpacing: -1.8, color: MUTED }}>AirDrop stops at Apple.</div>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 92, lineHeight: 1, letterSpacing: -3.5, color: TEXT, marginTop: 10 }}>Sidekick <span style={{ color: BLUE }}>doesn't.</span></div>
+        <div style={{ marginTop: 22 }}><Platforms size={26} /></div>
+      </div>
+      <div style={{ position: 'absolute', left: 70, top: 350, display: 'flex', flexDirection: 'column', gap: 14, width: 520 }}>
+        <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 30, lineHeight: 1.38, color: '#d6d6d9', marginBottom: 10 }}>
+          Send files between your phone and computer, both ways. Encrypted, no account, no cloud.
+        </div>
+        {chips.map(([i, t, c]) => (
+          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px', borderRadius: 22, background: PANEL }}>
+            <span style={{ width: 52, height: 52, borderRadius: 16, display: 'grid', placeItems: 'center', background: c + '22' }}><Icon name={i} size={28} color={c} /></span>
+            <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 28, color: TEXT }}>{t}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ position: 'absolute', right: 60, top: 330, transform: 'rotate(4deg)' }}><Phone src="ad40/send_done.png" width={330} /></div>
+      <div style={{ position: 'absolute', left: 70, bottom: 64 }}><Url size={36} /></div>
+    </AbsoluteFill>
+  );
+};

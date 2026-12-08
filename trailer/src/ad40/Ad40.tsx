@@ -16,14 +16,14 @@ const DISPLAY = 'InterDisplay', BODY = 'Inter';
 const t = (s: number) => Math.round(s * FPS);
 
 /** Lucide line icons, like the app's. */
-const ICON: Record<string, string> = {
+export const ICON: Record<string, string> = {
   photo: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   pointer: '<path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>',
   code: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
 };
-const Icon: React.FC<{ name: string; size: number; color?: string }> = ({ name, size, color = TEXT }) => (
+export const Icon: React.FC<{ name: string; size: number; color?: string }> = ({ name, size, color = TEXT }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICON[name] }} />
 );
 
@@ -55,7 +55,7 @@ const Out: React.FC<{ end: number; children: React.ReactNode }> = ({ end, childr
 };
 
 /** A phone around a screenshot (the 4.0 screens are 390–412 wide). */
-const Phone: React.FC<{ src: string; width: number; ratio?: number; style?: React.CSSProperties }> = ({ src, width, ratio = 844 / 390, style }) => (
+export const Phone: React.FC<{ src: string; width: number; ratio?: number; style?: React.CSSProperties }> = ({ src, width, ratio = 844 / 390, style }) => (
   <div style={{ width, height: width * ratio, borderRadius: width * 0.14, padding: width * 0.03, background: '#2a2a2c', boxShadow: '0 0 0 2px #3a3a3c inset, 0 40px 100px #000c', ...style }}>
     <div style={{ width: '100%', height: '100%', borderRadius: width * 0.115, overflow: 'hidden', background: PAGE, position: 'relative' }}>
       <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
