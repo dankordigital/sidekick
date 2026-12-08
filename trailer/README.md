@@ -41,3 +41,12 @@ stops at Apple. Sidekick doesn't." → send from a phone → the computer asks �
 → Sent, encrypted → and also (touchpad, codes, ring, no Wi-Fi) → Sidekick, every
 platform, getsidekick.app. Words fall in out of a blur (the text-animations skill).
 Rendered here with Chromium's headless shell (`--browser-executable`).
+
+### The 3D cut (now Ad40Vertical; the first cut is Ad40Classic)
+
+25 s, `src/ad40/Ad3D.tsx`: the devices float and turn in 3D (a phone with real
+thickness, the computer window behind it, a moving floor grid and light), the
+website's chrome headings with a sheen, words falling in out of a blur, "doesn't." /
+"Encrypted." in Fraunces sweeping thin to heavy, and numbers that roll like the site's
+odometer: the phone's Sending screen is built live (the ring fills 0→100 %, the MB
+count up, each file's bar), and the statistics (5, 256, 6, 0) count up.
