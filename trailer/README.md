@@ -31,3 +31,13 @@ and **NothingHorizontal** (16:9), 60 fps, every cut on the beat.
 - `public/nothing/`: the music, the app's sounds, JetBrains Mono, sample
   photos and the app's screens (`app/`), rendered by
   `app/tool/ad_nothing_test.dart` (see its header) and saved as JPEGs.
+
+## The 4.0 ad (social)
+
+20 seconds, vertical (1080×1920, 30 fps): **Ad40Vertical**, `npm run build:ad40`.
+`src/ad40/Ad40.tsx`. The app's real 4.0 screens (CI renders, `public/ad40/`), its own
+sounds (request, accept, startup) and the trailer's music, quietly. Story: "AirDrop
+stops at Apple. Sidekick doesn't." → send from a phone → the computer asks → Accept
+→ Sent, encrypted → and also (touchpad, codes, ring, no Wi-Fi) → Sidekick, every
+platform, getsidekick.app. Words fall in out of a blur (the text-animations skill).
+Rendered here with Chromium's headless shell (`--browser-executable`).

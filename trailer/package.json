@@ -6,6 +6,7 @@
     "studio": "remotion studio src/index.tsx",
     "build:horizontal": "remotion render src/index.tsx Horizontal out/Sidekick-trailer-16x9.mp4 --codec h264 --crf 18",
     "build:vertical": "remotion render src/index.tsx Vertical out/Sidekick-trailer-9x16.mp4 --codec h264 --crf 18",
+    "build:ad40": "remotion render src/index.tsx Ad40Vertical out/Sidekick-ad-9x16.mp4 --codec h264 --crf 18",
     "build": "npm run build:horizontal && npm run build:vertical",
     "typecheck": "tsc --noEmit"
   },

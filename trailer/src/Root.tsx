@@ -5,6 +5,7 @@ import { Trailer } from './Composition';
 import { END, FPS } from './beat';
 import { NothingAd } from './nothing/Ad';
 import * as N from './nothing/beat';
+import { Ad40, DURATION as AD40_LEN, FPS as AD40_FPS } from './ad40/Ad40';
 
 for (const [family, file, weight] of [
   ['InterDisplay', 'InterDisplay-Black.ttf', '900'],
@@ -26,6 +27,7 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Horizontal" component={Trailer} durationInFrames={Math.round(END * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="Vertical" component={Trailer} durationInFrames={Math.round(END * FPS)} fps={FPS} width={1080} height={1920} />
+    <Composition id="Ad40Vertical" component={Ad40} durationInFrames={AD40_LEN} fps={AD40_FPS} width={1080} height={1920} />
     <Composition id="NothingVertical" component={NothingAd} durationInFrames={Math.round(N.END * N.FPS)} fps={N.FPS} width={1080} height={1920} />
     <Composition id="NothingHorizontal" component={NothingAd} durationInFrames={Math.round(N.END * N.FPS)} fps={N.FPS} width={1920} height={1080} />
   </>
