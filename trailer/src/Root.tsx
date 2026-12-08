@@ -32,7 +32,9 @@ export const Root: React.FC = () => (
     <Composition id="Horizontal" component={Trailer} durationInFrames={Math.round(END * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="Vertical" component={Trailer} durationInFrames={Math.round(END * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Ad40Vertical" component={Ad3D} durationInFrames={DURATION3D} fps={FPS3D} width={1080} height={1920} />
+    <Composition id="Ad40Horizontal" component={Ad3D} durationInFrames={DURATION3D} fps={FPS3D} width={1920} height={1080} />
     <Composition id="Ad40Classic" component={Ad40} durationInFrames={AD40_LEN} fps={AD40_FPS} width={1080} height={1920} />
+    <Composition id="Ad40ClassicHorizontal" component={Ad40} durationInFrames={AD40_LEN} fps={AD40_FPS} width={1920} height={1080} />
     <Composition id="AdImageWide" component={AdWide} durationInFrames={1} fps={30} width={1600} height={900} />
     <Composition id="AdImageSquare" component={AdSquare} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="NothingVertical" component={NothingAd} durationInFrames={Math.round(N.END * N.FPS)} fps={N.FPS} width={1080} height={1920} />

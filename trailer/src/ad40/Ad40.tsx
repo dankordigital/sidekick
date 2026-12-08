@@ -14,6 +14,8 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const DISPLAY = 'InterDisplay', BODY = 'Inter';
 
 const t = (s: number) => Math.round(s * FPS);
+/** Wide (16:9) or tall (9:16). */
+const useWide = () => { const { width, height } = useVideoConfig(); return width > height; };
 
 /** Lucide line icons, like the app's. */
 export const ICON: Record<string, string> = {
@@ -65,11 +67,11 @@ export const Phone: React.FC<{ src: string; width: number; ratio?: number; style
   </div>
 );
 
-const Caption: React.FC<{ children: React.ReactNode; start: number; top: number }> = ({ children, start, top }) => {
+const Caption: React.FC<{ children: React.ReactNode; start: number; top: number; left?: number; right?: number }> = ({ children, start, top, left = 60, right = 60 }) => {
   const f = useCurrentFrame();
   const p = interpolate(f - start, [0, 14], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
   return (
-    <div style={{ position: 'absolute', left: 60, right: 60, top, textAlign: 'center', fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, lineHeight: 1.05, letterSpacing: -2.2, color: TEXT, opacity: p, transform: `translateY(${(1 - p) * 30}px)`, filter: `blur(${(1 - p) * 8}px)` }}>
+    <div style={{ position: 'absolute', left, right, top, textAlign: 'center', fontFamily: DISPLAY, fontWeight: 800, fontSize: 70, lineHeight: 1.05, letterSpacing: -2.2, color: TEXT, opacity: p, transform: `translateY(${(1 - p) * 30}px)`, filter: `blur(${(1 - p) * 8}px)` }}>
       {children}
     </div>
   );
@@ -90,6 +92,7 @@ const Hook: React.FC = () => (
 /** 3–8 s: send from a phone; the computer gets a request. */
 const Send: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const ph = spring({ frame: f, fps, config: { damping: 18, mass: 0.9 } });
   const pc = spring({ frame: f - t(1.6), fps, config: { damping: 18 } });
@@ -97,21 +100,21 @@ const Send: React.FC = () => {
   const fly = interpolate(f, [t(1.2), t(2.2)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.65, 0, 0.35, 1) });
   return (
     <Out end={t(5)}>
-      <Caption start={0} top={120}>
+      <Caption start={0} top={w ? 60 : 120}>
         Send files from <span style={{ color: BLUE }}>any phone</span>…
       </Caption>
-      <div style={{ position: 'absolute', left: 90, top: 400, transform: `translateY(${(1 - ph) * 500}px) rotate(${(1 - ph) * -8}deg)`, opacity: ph }}>
-        <Phone src="ad40/send_sending.png" width={420} />
+      <div style={{ position: 'absolute', left: w ? 300 : 90, top: w ? 190 : 400, transform: `translateY(${(1 - ph) * 500}px) rotate(${(1 - ph) * -8}deg)`, opacity: ph }}>
+        <Phone src="ad40/send_sending.png" width={w ? 380 : 420} />
       </div>
       {/* the computer: Sidekick 4.0 on Windows/Mac, "Needs you" at the top */}
-      <div style={{ position: 'absolute', right: -170, top: 1030, width: 900, transform: `translateX(${(1 - pc) * 700}px)`, opacity: pc, borderRadius: 26, overflow: 'hidden', boxShadow: '0 0 0 2px #333 inset, 0 40px 100px #000c', background: PANEL }}>
+      <div style={{ position: 'absolute', right: w ? 140 : -170, top: w ? 260 : 1030, width: 900, transform: `translateX(${(1 - pc) * 700}px)`, opacity: pc, borderRadius: 26, overflow: 'hidden', boxShadow: '0 0 0 2px #333 inset, 0 40px 100px #000c', background: PANEL }}>
         <div style={{ height: 40, background: '#202020', display: 'flex', alignItems: 'center', gap: 10, paddingLeft: 18 }}>
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => <i key={c} style={{ width: 14, height: 14, borderRadius: 7, background: c, display: 'block' }} />)}
         </div>
         <Img src={staticFile('ad40/1-devices.png')} style={{ width: '100%', display: 'block' }} />
       </div>
       {fly > 0 && fly < 1 && (
-        <div style={{ position: 'absolute', left: interpolate(fly, [0, 1], [300, 560]), top: interpolate(fly, [0, 1], [900, 1240]) - Math.sin(fly * Math.PI) * 220, width: 110, height: 130, borderRadius: 20, background: PANEL, border: '2px solid #ffffff30', display: 'grid', placeItems: 'center', fontSize: 58, transform: `scale(${1 - fly * 0.4}) rotate(${fly * 25}deg)`, boxShadow: '0 20px 50px #000a' }}>
+        <div style={{ position: 'absolute', left: interpolate(fly, [0, 1], w ? [560, 1050] : [300, 560]), top: interpolate(fly, [0, 1], w ? [560, 520] : [900, 1240]) - Math.sin(fly * Math.PI) * 220, width: 110, height: 130, borderRadius: 20, background: PANEL, border: '2px solid #ffffff30', display: 'grid', placeItems: 'center', fontSize: 58, transform: `scale(${1 - fly * 0.4}) rotate(${fly * 25}deg)`, boxShadow: '0 20px 50px #000a' }}>
           <Icon name="photo" size={58} color={BLUE} />
         </div>
       )}
@@ -125,6 +128,7 @@ const Send: React.FC = () => {
 /** 8–11.5 s: the computer asks; Accept. */
 const Accept: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 16 } });
   const tapAt = t(2);
@@ -132,15 +136,15 @@ const Accept: React.FC = () => {
   const press = f >= tapAt && f < tapAt + 6 ? 0.96 : 1;
   return (
     <Out end={t(3.5)}>
-      <Caption start={0} top={170}>
+      <Caption start={0} top={w ? 400 : 170} left={w ? 80 : 60} right={w ? 1150 : 60}>
         …to <span style={{ color: AMBER }}>any computer</span>.<br />It asks first.
       </Caption>
-      <div style={{ position: 'absolute', left: 70, right: 70, top: 640, transform: `translateY(${(1 - s) * 400}px) scale(${press})`, opacity: s, borderRadius: 44, overflow: 'hidden', boxShadow: '0 40px 100px #000c, 0 0 0 2px #ffc56b40' }}>
+      <div style={{ position: 'absolute', left: w ? 900 : 70, right: w ? 220 : 70, top: w ? 150 : 640, transform: `translateY(${(1 - s) * 400}px) scale(${press})`, opacity: s, borderRadius: 44, overflow: 'hidden', boxShadow: '0 40px 100px #000c, 0 0 0 2px #ffc56b40' }}>
         <Img src={staticFile('ad40/request-sheet.png')} style={{ width: '100%', display: 'block' }} />
       </div>
       {/* a finger taps Accept */}
       {f >= tapAt - 10 && (
-        <div style={{ position: 'absolute', left: 760, top: 1492, width: 120, height: 120, marginLeft: -60, marginTop: -60, borderRadius: 60, border: '6px solid #fff', opacity: interpolate(f - tapAt, [-10, 0, 14], [0, 0.9, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), transform: `scale(${0.5 + tap})` }} />
+        <div style={{ position: 'absolute', left: w ? 900 + 0.734 * 800 : 760, top: w ? 150 + 0.89 * 815 : 1492, width: 120, height: 120, marginLeft: -60, marginTop: -60, borderRadius: 60, border: '6px solid #fff', opacity: interpolate(f - tapAt, [-10, 0, 14], [0, 0.9, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), transform: `scale(${0.5 + tap})` }} />
       )}
       <Sequence from={tapAt}>
         <Audio src={staticFile('ad40/accept.wav')} volume={0.9} />
@@ -152,17 +156,18 @@ const Accept: React.FC = () => {
 /** 11.5–14.5 s: sent. */
 const Done: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 15 } });
   return (
     <Out end={t(3)}>
-      <Caption start={0} top={130}>
+      <Caption start={0} top={w ? 420 : 130} left={w ? 100 : 60} right={w ? 1000 : 60}>
         Sent. <span style={{ color: GREEN }}>Encrypted.</span>
       </Caption>
-      <div style={{ position: 'absolute', left: '50%', top: 330, marginLeft: -230, transform: `scale(${0.85 + 0.15 * s})`, opacity: s }}>
+      <div style={{ position: 'absolute', left: w ? '68%' : '50%', top: w ? 80 : 330, marginLeft: -230, zoom: w ? 0.88 : 1, transform: `scale(${0.85 + 0.15 * s})`, opacity: s }}>
         <Phone src="ad40/send_done.png" width={460} />
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 120, textAlign: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 40, color: MUTED, opacity: interpolate(f, [t(0.8), t(1.3)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+      <div style={{ position: 'absolute', left: w ? 100 : 0, right: w ? 1000 : 0, bottom: w ? 380 : 120, textAlign: 'center', fontFamily: BODY, fontWeight: 600, fontSize: 40, color: MUTED, opacity: interpolate(f, [t(0.8), t(1.3)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
         No account · No cloud · No cables
       </div>
     </Out>
@@ -172,6 +177,7 @@ const Done: React.FC = () => {
 /** 14.5–17 s: and also. */
 const AndAlso: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const items: [string, string, string][] = [
     ['pointer', 'Your phone is a touchpad', BLUE],
     ['code', 'Sign-in codes on your computer', GREEN],
@@ -180,12 +186,12 @@ const AndAlso: React.FC = () => {
   ];
   return (
     <Out end={t(2.5)}>
-      <AbsoluteFill style={{ justifyContent: 'center', padding: '0 80px', gap: 26 }}>
-        <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 34, letterSpacing: 4, color: MUTED, textTransform: 'uppercase', marginBottom: 14, opacity: interpolate(f, [0, 8], [0, 1], { extrapolateRight: 'clamp' }) }}>And also</div>
+      <AbsoluteFill style={{ justifyContent: 'center', alignContent: 'center', padding: w ? '0 130px' : '0 80px', gap: 26, ...(w ? { flexDirection: 'row', flexWrap: 'wrap' } : {}) }}>
+        <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 34, letterSpacing: 4, color: MUTED, textTransform: 'uppercase', marginBottom: 14, width: w ? '100%' : undefined, opacity: interpolate(f, [0, 8], [0, 1], { extrapolateRight: 'clamp' }) }}>And also</div>
         {items.map(([icon, label, color], i) => {
           const p = interpolate(f - 6 - i * 7, [0, 14], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
           return (
-            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 28, padding: '30px 34px', borderRadius: 34, background: PANEL, opacity: p, transform: `translateX(${(1 - p) * 120}px)`, filter: `blur(${(1 - p) * 8}px)` }}>
+            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 28, padding: '30px 34px', borderRadius: 34, background: PANEL, opacity: p, width: w ? 'calc(50% - 13px)' : undefined, transform: `translateX(${(1 - p) * 120}px)`, filter: `blur(${(1 - p) * 8}px)` }}>
               <span style={{ width: 84, height: 84, borderRadius: 24, display: 'grid', placeItems: 'center', background: color + '22' }}><Icon name={icon} size={46} color={color} /></span>
               <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 52, letterSpacing: -1.2, color: TEXT }}>{label}</span>
             </div>
@@ -199,11 +205,12 @@ const AndAlso: React.FC = () => {
 /** 17–20 s: the end card. */
 const End: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 13, mass: 0.8 } });
   const late = (d: number) => interpolate(f, [d, d + 12], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
   return (
-    <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', gap: 34 }}>
+    <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', gap: w ? 20 : 34, transform: w ? 'scale(0.82)' : undefined }}>
       <Img src={staticFile('ad40/icon.png')} style={{ width: 300, height: 300, borderRadius: 68, transform: `scale(${s})`, boxShadow: '0 30px 90px #000' }} />
       <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 150, letterSpacing: -5, color: TEXT, opacity: late(8), transform: `translateY(${(1 - late(8)) * 30}px)` }}>Sidekick</div>
       <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 40, color: MUTED, opacity: late(16) }}>Windows · Mac · Linux · Android · iPhone</div>

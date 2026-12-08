@@ -10,6 +10,8 @@ import { Icon } from './Ad40';
 export const FPS3D = 30;
 export const DURATION3D = 25 * FPS3D;
 const t = (s: number) => Math.round(s * FPS3D);
+/** Wide (16:9) or tall (9:16): each scene lays itself out for the frame it's in. */
+const useWide = () => { const { width, height } = useVideoConfig(); return width > height; };
 
 const PAGE = '#121212', PANEL = '#1c1c1c', RAISED = '#262626', TEXT = '#f2f2f2', MUTED = '#a1a1a6', GREEN = '#4fcf86', AMBER = '#ffc56b', BLUE = '#5b9dff';
 const DISPLAY = 'InterDisplay', BODY = 'Inter';
@@ -229,6 +231,7 @@ const Hook: React.FC = () => (
 
 const Send: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const inP = spring({ frame: f, fps, config: { damping: 20, mass: 1 } });
   const inW = spring({ frame: f - 10, fps, config: { damping: 20 } });
@@ -238,16 +241,16 @@ const Send: React.FC = () => {
   const drift = Math.sin(f / 40);
   return (
     <Fade len={t(5.6)}>
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 110, textAlign: 'center' }}>
-        <Fall text="Send files from any phone…" start={2} size={84} />
+      <div style={{ position: 'absolute', left: 60, right: 60, top: w ? 60 : 110, textAlign: 'center' }}>
+        <Fall text="Send files from any phone…" start={2} size={w ? 76 : 84} />
       </div>
       <AbsoluteFill style={{ perspective: 1600, perspectiveOrigin: '50% 45%' }}>
-        <div style={{ position: 'absolute', left: 520, top: 760, transformStyle: 'preserve-3d', transform: `translateX(${(1 - inW) * 600}px) translateZ(-260px)`, opacity: inW }}>
-          <Window3D width={820} rx={6 + drift * 2} ry={-24 + drift * 3} glow={glow} />
+        <div style={{ position: 'absolute', left: w ? 880 : 520, top: w ? 250 : 760, transformStyle: 'preserve-3d', transform: `translateX(${(1 - inW) * 600}px) translateZ(-260px)`, opacity: inW }}>
+          <Window3D width={w ? 900 : 820} rx={6 + drift * 2} ry={-24 + drift * 3} glow={glow} />
         </div>
-        <div style={{ position: 'absolute', left: 90, top: 470, transformStyle: 'preserve-3d', transform: `translateY(${(1 - inP) * 900}px)` }}>
-          <Phone3D width={440} rx={8 - drift * 2} ry={22 + drift * 4} rz={-2}>
-            <SendingScreen p={p} scale={1.08} />
+        <div style={{ position: 'absolute', left: w ? 360 : 90, top: w ? 200 : 470, transformStyle: 'preserve-3d', transform: `translateY(${(1 - inP) * 900}px)` }}>
+          <Phone3D width={w ? 370 : 440} rx={8 - drift * 2} ry={22 + drift * 4} rz={-2}>
+            <SendingScreen p={p} scale={w ? 0.91 : 1.08} />
           </Phone3D>
         </div>
         {/* files flying across in an arc */}
@@ -255,7 +258,7 @@ const Send: React.FC = () => {
           const fl = interpolate(f, [t(1.2 + k * 0.8), t(2.2 + k * 0.8)], [0, 1], { ...clamp, easing: inout });
           if (fl <= 0 || fl >= 1) return null;
           return (
-            <div key={k} style={{ position: 'absolute', left: interpolate(fl, [0, 1], [380, 820]), top: interpolate(fl, [0, 1], [930, 1080]) - Math.sin(fl * Math.PI) * 260,
+            <div key={k} style={{ position: 'absolute', left: interpolate(fl, [0, 1], w ? [640, 1120] : [380, 820]), top: interpolate(fl, [0, 1], w ? [560, 520] : [930, 1080]) - Math.sin(fl * Math.PI) * (w ? 200 : 260),
               width: 96, height: 112, borderRadius: 20, background: PANEL, border: '2px solid #ffffff30', display: 'grid', placeItems: 'center', boxShadow: '0 20px 50px #000a',
               transform: `scale(${1 - fl * 0.35}) rotate(${fl * 30 - 10}deg) translateZ(${Math.sin(fl * Math.PI) * 200}px)` }}>
               <Icon name="photo" size={50} color={[BLUE, GREEN, AMBER][k]} />
@@ -272,6 +275,7 @@ const Send: React.FC = () => {
 
 const Accept: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 18 } });
   const tapAt = t(1.9);
@@ -281,17 +285,17 @@ const Accept: React.FC = () => {
   const accepted = f >= tapAt + 4;
   return (
     <Fade len={t(3.4)}>
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 150, textAlign: 'center' }}>
+      <div style={{ position: 'absolute', left: w ? 90 : 60, right: w ? 1160 : 60, top: w ? 380 : 150, textAlign: 'center' }}>
         <Fall text="…to any computer." start={0} size={88} />
         <div style={{ marginTop: 14 }}><Fall text="It asks first." start={10} size={64} muted /></div>
       </div>
       <AbsoluteFill style={{ perspective: 1500 }}>
-        <div style={{ position: 'absolute', left: 70, right: 70, top: 640, transform: `translateY(${(1 - s) * 500}px) rotateX(${tilt}deg) scale(${press})`, opacity: s, borderRadius: 44, overflow: 'hidden',
+        <div style={{ position: 'absolute', left: w ? 900 : 70, right: w ? 220 : 70, top: w ? 150 : 640, transform: `translateY(${(1 - s) * 500}px) rotateX(${tilt}deg) scale(${press})`, opacity: s, borderRadius: 44, overflow: 'hidden',
           boxShadow: `0 50px 120px #000d, 0 0 0 2px #ffc56b55, 0 0 ${accepted ? 120 : 60}px ${accepted ? 10 : 0}px ${accepted ? '#4fcf8644' : '#ffc56b22'}` }}>
           <Img src={staticFile('ad40/request-sheet.png')} style={{ width: '100%', display: 'block' }} />
         </div>
         {f >= tapAt - 8 && (
-          <div style={{ position: 'absolute', left: 760, top: 1492, width: 130, height: 130, marginLeft: -65, marginTop: -65, borderRadius: 65, border: '6px solid #fff',
+          <div style={{ position: 'absolute', left: w ? 900 + 0.734 * 800 : 760, top: w ? 150 + 0.89 * 815 : 1492, width: 130, height: 130, marginLeft: -65, marginTop: -65, borderRadius: 65, border: '6px solid #fff',
             opacity: interpolate(f - tapAt, [-8, 0, 16], [0, 0.95, 0], clamp), transform: `scale(${0.5 + ring})` }} />
         )}
       </AbsoluteFill>
@@ -304,21 +308,22 @@ const Accept: React.FC = () => {
 
 const Done: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 14 } });
   const spin = interpolate(f, [0, t(0.9)], [-160, 0], { ...clamp, easing: out });
   const burst = interpolate(f, [t(0.6), t(1.4)], [0, 1], clamp);
   return (
     <Fade len={t(3)}>
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 120, textAlign: 'center' }}>
+      <div style={{ position: 'absolute', left: w ? 120 : 60, right: w ? 1000 : 60, top: w ? 340 : 120, textAlign: 'center' }}>
         <Fall text="Sent." start={0} size={120} />
         <div style={{ marginTop: 4 }}><Weight text="Encrypted." start={10} size={120} color={GREEN} /></div>
       </div>
       <AbsoluteFill style={{ perspective: 1600 }}>
-        <div style={{ position: 'absolute', left: 300, top: 520, width: 480, height: 1040, borderRadius: 240, border: `4px solid ${GREEN}`, opacity: (1 - burst) * 0.6, transform: `scale(${0.8 + burst * 0.5})` }} />
-        <div style={{ position: 'absolute', left: 320, top: 560, transformStyle: 'preserve-3d', transform: `scale(${0.8 + 0.2 * s})`, opacity: s }}>
-          <Phone3D width={440} rx={6} ry={spin + Math.sin(f / 30) * 6}>
-            <SendingScreen p={1} scale={1.08} />
+        <div style={{ position: 'absolute', left: w ? 1150 : 300, top: w ? 70 : 520, width: w ? 420 : 480, height: w ? 910 : 1040, borderRadius: 240, border: `4px solid ${GREEN}`, opacity: (1 - burst) * 0.6, transform: `scale(${0.8 + burst * 0.5})` }} />
+        <div style={{ position: 'absolute', left: w ? 1180 : 320, top: w ? 110 : 560, transformStyle: 'preserve-3d', transform: `scale(${0.8 + 0.2 * s})`, opacity: s }}>
+          <Phone3D width={w ? 370 : 440} rx={6} ry={spin + Math.sin(f / 30) * 6}>
+            <SendingScreen p={1} scale={w ? 0.91 : 1.08} />
           </Phone3D>
         </div>
       </AbsoluteFill>
@@ -328,6 +333,7 @@ const Done: React.FC = () => {
 
 const Numbers: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const stats: [number, string, string][] = [
     [5, 'platforms', 'Windows, Mac, Linux, Android, iPhone'],
     [256, 'bit encryption', 'end to end, AES-256-GCM'],
@@ -336,12 +342,12 @@ const Numbers: React.FC = () => {
   ];
   return (
     <Fade len={t(3.6)}>
-      <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', padding: '0 70px', gap: 22 }}>
+      <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', alignContent: 'center', padding: w ? '0 110px' : '0 70px', gap: 22, ...(w ? { flexDirection: 'row', flexWrap: 'wrap' } : {}) }}>
         {stats.map(([n, what, more], i) => {
           const start = 4 + i * 8;
           const p = interpolate(f - start, [0, 16], [0, 1], { ...clamp, easing: out });
           return (
-            <div key={what} style={{ display: 'flex', alignItems: 'center', gap: 34, padding: '26px 36px', borderRadius: 34, background: PANEL, opacity: p,
+            <div key={what} style={{ display: 'flex', alignItems: 'center', gap: 34, padding: '26px 36px', borderRadius: 34, background: PANEL, opacity: p, width: w ? 'calc(50% - 11px)' : undefined,
               transform: `translateX(${(1 - p) * 160}px) rotateY(${(1 - p) * -30}deg)`, filter: `blur(${(1 - p) * 8}px)` }}>
               <div style={{ width: 250, display: 'flex', justifyContent: 'flex-end' }}><CountUp to={n} start={start + 4} len={30} size={120} /></div>
               <div>
@@ -358,6 +364,7 @@ const Numbers: React.FC = () => {
 
 const AndAlso: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const items: [string, string, string][] = [
     ['pointer', 'Your phone is a touchpad', BLUE],
     ['code', 'Sign-in codes on your computer', GREEN],
@@ -366,12 +373,12 @@ const AndAlso: React.FC = () => {
   ];
   return (
     <Fade len={t(2.8)}>
-      <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', padding: '0 80px', gap: 24 }}>
-        <div style={{ textAlign: 'center', marginBottom: 20 }}><Fall text="And also" start={0} size={80} /></div>
+      <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', alignContent: 'center', padding: w ? '0 130px' : '0 80px', gap: 24, ...(w ? { flexDirection: 'row', flexWrap: 'wrap' } : {}) }}>
+        <div style={{ textAlign: 'center', marginBottom: 20, width: '100%' }}><Fall text="And also" start={0} size={80} /></div>
         {items.map(([icon, label, color], i) => {
           const p = interpolate(f - 6 - i * 6, [0, 16], [0, 1], { ...clamp, easing: out });
           return (
-            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 28, padding: '28px 32px', borderRadius: 34, background: PANEL, opacity: p,
+            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 28, padding: '28px 32px', borderRadius: 34, background: PANEL, opacity: p, width: w ? 'calc(50% - 12px)' : undefined,
               transform: `translateY(${(1 - p) * 80}px) rotateX(${(1 - p) * 50}deg)`, filter: `blur(${(1 - p) * 8}px)` }}>
               <span style={{ width: 84, height: 84, borderRadius: 24, display: 'grid', placeItems: 'center', background: color + '22' }}><Icon name={icon} size={46} color={color} /></span>
               <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 50, letterSpacing: -1.2, color: TEXT }}>{label}</span>
@@ -385,12 +392,13 @@ const AndAlso: React.FC = () => {
 
 const End: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 12, mass: 0.9 } });
   const late = (d: number) => interpolate(f, [d, d + 14], [0, 1], { ...clamp, easing: out });
   const shine = interpolate(f, [t(1.6), t(2.4)], [-30, 130], clamp);
   return (
-    <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', alignItems: 'center', gap: 30 }}>
+    <AbsoluteFill style={{ perspective: 1400, justifyContent: 'center', alignItems: 'center', gap: w ? 18 : 30, transform: w ? 'scale(0.82)' : undefined }}>
       <div style={{ transformStyle: 'preserve-3d', transform: `rotateY(${(1 - s) * 200}deg) rotateX(${Math.sin(f / 25) * 6}deg) scale(${0.5 + 0.5 * s})` }}>
         <Img src={staticFile('ad40/icon.png')} style={{ width: 310, height: 310, borderRadius: 70, display: 'block', boxShadow: '0 40px 100px #000, 0 0 80px #5b9dff33' }} />
       </div>
@@ -408,6 +416,7 @@ const End: React.FC = () => {
 
 export const Ad3D: React.FC = () => {
   const f = useCurrentFrame();
+  const w = useWide();
   const vol = (fr: number) => interpolate(fr, [0, t(0.6), DURATION3D - t(1.5), DURATION3D], [0, 0.45, 0.45, 0], clamp);
   return (
     <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
@@ -415,7 +424,7 @@ export const Ad3D: React.FC = () => {
       <AbsoluteFill style={{ background: `radial-gradient(70% 45% at ${50 + Math.sin(f / 45) * 18}% ${32 + Math.cos(f / 60) * 10}%, #5b9dff1e, transparent 70%), radial-gradient(50% 40% at ${30 + Math.cos(f / 55) * 15}% 85%, #4fcf8612, transparent 70%)` }} />
       {/* a faint floor grid in perspective: depth under everything */}
       <AbsoluteFill style={{ perspective: 900, perspectiveOrigin: '50% 30%' }}>
-        <div style={{ position: 'absolute', left: -800, right: -800, top: 1150, height: 1800, transform: `rotateX(72deg) translateY(${(f * 2) % 120}px)`, opacity: 0.18,
+        <div style={{ position: 'absolute', left: -800, right: -800, top: w ? 640 : 1150, height: 1800, transform: `rotateX(72deg) translateY(${(f * 2) % 120}px)`, opacity: 0.18,
           backgroundImage: 'linear-gradient(#ffffff22 2px, transparent 2px), linear-gradient(90deg, #ffffff22 2px, transparent 2px)', backgroundSize: '120px 120px',
           WebkitMaskImage: 'linear-gradient(transparent, #000 30%, #000 60%, transparent)', maskImage: 'linear-gradient(transparent, #000 30%, #000 60%, transparent)' }} />
       </AbsoluteFill>
