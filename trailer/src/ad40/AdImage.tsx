@@ -107,3 +107,28 @@ export const BannerYouTube: React.FC = () => (
     <div style={{ position: 'absolute', left: -60, top: 420, transform: 'rotate(-4deg)', opacity: 0.5 }}><Window width={560} /></div>
   </AbsoluteFill>
 );
+
+/** YouTube thumbnail 1280×720: big words, readable small. */
+export const ThumbWide: React.FC = () => (
+  <AbsoluteFill style={{ background: PAGE }}>
+    <Glow />
+    <div style={{ position: 'absolute', left: 60, top: 90, width: 700 }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 120, lineHeight: 0.95, letterSpacing: -5, color: TEXT }}>AirDrop<br />for <span style={{ color: BLUE }}>every</span><br />device.</div>
+      <div style={{ marginTop: 34, display: 'inline-block', padding: '12px 26px', borderRadius: 999, background: GREEN, color: '#08130c', fontFamily: DISPLAY, fontWeight: 900, fontSize: 40 }}>Phone ⇄ PC</div>
+    </div>
+    <div style={{ position: 'absolute', right: -40, top: 150, transform: 'rotate(-3deg)', opacity: 0.95 }}><Window width={520} /></div>
+    <div style={{ position: 'absolute', right: 300, top: 60, transform: 'rotate(6deg)' }}><Phone src="ad40/send_done.png" width={250} /></div>
+  </AbsoluteFill>
+);
+
+/** Shorts thumbnail 1080×1920 (the middle shows in the grid). */
+export const ThumbTall: React.FC = () => (
+  <AbsoluteFill style={{ background: PAGE }}>
+    <Glow />
+    <div style={{ position: 'absolute', left: 70, right: 70, top: 330, textAlign: 'center' }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 150, lineHeight: 0.95, letterSpacing: -6, color: TEXT }}>AirDrop<br />for <span style={{ color: BLUE }}>every</span><br />device.</div>
+      <div style={{ marginTop: 40, display: 'inline-block', padding: '16px 36px', borderRadius: 999, background: GREEN, color: '#08130c', fontFamily: DISPLAY, fontWeight: 900, fontSize: 54 }}>Phone ⇄ PC</div>
+    </div>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 1000, display: 'flex', justifyContent: 'center', transform: 'rotate(4deg)' }}><Phone src="ad40/send_done.png" width={420} /></div>
+  </AbsoluteFill>
+);

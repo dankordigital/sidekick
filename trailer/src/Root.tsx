@@ -6,7 +6,7 @@ import { END, FPS } from './beat';
 import { NothingAd } from './nothing/Ad';
 import * as N from './nothing/beat';
 import { Ad40, DURATION as AD40_LEN, FPS as AD40_FPS } from './ad40/Ad40';
-import { AdWide, AdSquare, BannerX, BannerYouTube } from './ad40/AdImage';
+import { AdWide, AdSquare, BannerX, BannerYouTube, ThumbWide, ThumbTall } from './ad40/AdImage';
 import { Ad3D, DURATION3D, FPS3D } from './ad40/Ad3D';
 
 for (const [family, file, weight] of [
@@ -39,6 +39,8 @@ export const Root: React.FC = () => (
     <Composition id="AdImageSquare" component={AdSquare} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="BannerX" component={BannerX} durationInFrames={1} fps={30} width={1500} height={500} />
     <Composition id="BannerYouTube" component={BannerYouTube} durationInFrames={1} fps={30} width={2560} height={1440} />
+    <Composition id="ThumbWide" component={ThumbWide} durationInFrames={1} fps={30} width={1280} height={720} />
+    <Composition id="ThumbTall" component={ThumbTall} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="NothingVertical" component={NothingAd} durationInFrames={Math.round(N.END * N.FPS)} fps={N.FPS} width={1080} height={1920} />
     <Composition id="NothingHorizontal" component={NothingAd} durationInFrames={Math.round(N.END * N.FPS)} fps={N.FPS} width={1920} height={1080} />
   </>
