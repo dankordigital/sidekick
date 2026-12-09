@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sidekick/app_state.dart';
+import 'package:sidekick/ui/devices_page.dart';
 import 'package:sidekick/core/client.dart';
 import 'package:sidekick/core/crypto.dart';
 import 'package:sidekick/core/history.dart';
@@ -402,6 +403,52 @@ void main() {
         File(p.join(out.path, '$name.png')).writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
+
+    // 5.0: files coming in, after Hide: the tray panel and Devices show them.
+    final incoming = TransferOffer(
+      id: 'shots-in',
+      from: TrustedPeer(
+        id: phoneId,
+        name: 'Pixel 9',
+        platform: DevicePlatform.android,
+        token: 't',
+        fingerprint: 'f',
+        key: 'k',
+      ),
+      files: const [OfferedFile('Holiday_2026.mp4', 46000000)],
+    )..debugReceived(19700000);
+    state.receivingOffers.add(incoming);
+    for (final (name, page) in [
+      ('tray-panel-receiving', TrayPanel(state: state) as Widget),
+      (
+        'devices-receiving',
+        Scaffold(
+          body: DevicesPage(state: state, onOpen: (_) {}),
+        ) as Widget,
+      ),
+    ]) {
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: MaterialApp(
+            key: ValueKey(name),
+            debugShowCheckedModeBanner: false,
+            theme: sidekickTheme(sidekick4Scheme()),
+            home: page,
+          ),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.runAsync(() async {
+        final render = boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await render.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File(p.join(out.path, '$name.png')).writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+    state.receivingOffers.remove(incoming);
 
     await tester.runAsync(() async {
       await phone.stop();

@@ -195,14 +195,16 @@ class _Incoming extends StatelessWidget {
       final total = offer.totalBytes;
       final fraction = total > 0 ? ((snap.data ?? 0) / total).clamp(0.0, 1.0) : 0.0;
       return KPanel(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KRow(
               platform: offer.from.platform,
               color: K.platformColor(offer.from.platform),
-              name: 'Receiving from ${offer.from.name}',
-              status: '${(fraction * 100).floor()}% · ${formatBytes(snap.data ?? 0)} of ${formatBytes(total)}',
+              name: offer.from.name,
+              status:
+                  'Receiving · ${(fraction * 100).floor()}% · ${formatBytes(snap.data ?? 0)} of ${formatBytes(total)}',
               statusColor: K.muted,
               padding: EdgeInsets.zero,
               onTap: () => DesktopWindow.instance.openFromPanel(),

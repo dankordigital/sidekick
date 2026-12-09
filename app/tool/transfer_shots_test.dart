@@ -233,9 +233,16 @@ void main() {
       ..done = 20 * 1000000
       ..notifyListeners();
     await tester.pump();
-    for (var f = 0; f < 4; f++) {
-      await tester.pump(const Duration(milliseconds: 60));
-      await grab('motion_percent_rolling_$f');
+    for (var f = 0; f < 16; f++) {
+      await tester.pump(const Duration(milliseconds: 33));
+      await grab('motion_percent_rolling_${f.toString().padLeft(2, '0')}');
+    }
+    // The list scrolling: rows come into focus at the bottom edge.
+    for (var f = 0; f < 24; f++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -18));
+      await tester.pump(const Duration(milliseconds: 33));
+      await tester.pump();
+      await grab('motion_scroll_${f.toString().padLeft(2, '0')}');
     }
     await tester.pumpWidget(const SizedBox());
   });
