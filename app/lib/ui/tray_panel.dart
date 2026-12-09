@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../core/host.dart';
 import '../core/models.dart';
+import '../core/server.dart';
 import '../platform/desktop_window.dart';
 import 'kit.dart';
 import 'lucide.dart';
@@ -41,6 +42,10 @@ class TrayPanel extends StatelessWidget {
                   const SizedBox(height: 16),
                   Entrance(index: 1, child: _StatusPanel(state: state)),
                   const SizedBox(height: 10),
+                  for (final offer in state.receivingOffers) ...[
+                    Entrance(index: 2, child: _Incoming(offer: offer)),
+                    const SizedBox(height: 10),
+                  ],
                   Entrance(index: 2, child: _ReceivedPanel(state: state)),
                   const SizedBox(height: 6),
                   Entrance(index: 3, child: _Devices(state: state)),
@@ -177,6 +182,49 @@ class _StatusPanel extends StatelessWidget {
 }
 
 /// The last file that came in, with Show.
+/// Files coming in (5.0): a click opens Sidekick, where Devices has the card.
+class _Incoming extends StatelessWidget {
+  const _Incoming({required this.offer});
+  final TransferOffer offer;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<int>(
+    stream: offer.progress,
+    initialData: offer.received,
+    builder: (context, snap) {
+      final total = offer.totalBytes;
+      final fraction = total > 0 ? ((snap.data ?? 0) / total).clamp(0.0, 1.0) : 0.0;
+      return KPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KRow(
+              platform: offer.from.platform,
+              color: K.platformColor(offer.from.platform),
+              name: 'Receiving from ${offer.from.name}',
+              status: '${(fraction * 100).floor()}% · ${formatBytes(snap.data ?? 0)} of ${formatBytes(total)}',
+              statusColor: K.muted,
+              padding: EdgeInsets.zero,
+              onTap: () => DesktopWindow.instance.openFromPanel(),
+              action: KPill(
+                'View',
+                style: KPillStyle.dark,
+                small: true,
+                onPressed: () => DesktopWindow.instance.openFromPanel(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(value: fraction, minHeight: 3, color: K.white, backgroundColor: K.btn),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 class _ReceivedPanel extends StatelessWidget {
   const _ReceivedPanel({required this.state});
   final AppState state;
