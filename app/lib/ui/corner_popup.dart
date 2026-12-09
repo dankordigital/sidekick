@@ -154,7 +154,7 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
       onDone: () {
         if (!mounted) return;
         if (offer.stopped) {
-          _gone = 'Stopped sending';
+          _gone = offer.stoppedHere ? 'Stopped' : 'Stopped sending';
           _settle(_Stage.gone);
           _finish(after: const Duration(milliseconds: 1400));
           return;
@@ -269,11 +269,27 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
                         ),
                         child: switch (_stage) {
                           _Stage.asking => _Answer(onAccept: _accept, onDecline: _decline),
-                          _Stage.receiving || _Stage.done => _Progress(
+                          _Stage.receiving || _Stage.done => Row(
                             key: const ValueKey('progress'),
-                            fraction: _stage == _Stage.done ? 1 : fraction,
-                            received: _stage == _Stage.done ? total : _received,
-                            total: total,
+                            children: [
+                              Expanded(
+                                child: _Progress(
+                                  fraction: _stage == _Stage.done ? 1 : fraction,
+                                  received: _stage == _Stage.done ? total : _received,
+                                  total: total,
+                                ),
+                              ),
+                              if (_stage == _Stage.receiving) ...[
+                                const SizedBox(width: 10),
+                                TextButton(
+                                  onPressed: () {
+                                    if (widget.sounds) unawaited(playDeclineSound());
+                                    unawaited(offer.stopReceiving());
+                                  },
+                                  child: const Text('Stop'),
+                                ),
+                              ],
+                            ],
                           ),
                           _Stage.gone => const SizedBox.shrink(),
                         },
@@ -493,7 +509,7 @@ class _Answer extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({super.key, required this.fraction, required this.received, required this.total});
+  const _Progress({required this.fraction, required this.received, required this.total});
   final double fraction;
   final int received;
   final int total;

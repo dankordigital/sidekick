@@ -2113,6 +2113,7 @@ class AppState extends ChangeNotifier {
     var sent = 0;
     var before = 0;
     Object? failure;
+    var stoppedThere = false;
     final resumes = _resumes(d);
     var current = client;
     for (var i = 0; i < localFiles.length; i++) {
@@ -2162,6 +2163,16 @@ class AppState extends ChangeNotifier {
         sent++;
         _record(HistoryItem.file(device: d.id, fromMe: true, name: names[i], size: sizes[i]));
       } catch (e) {
+        // Stop on the receiving device (5.0): it keeps what it has, the rest
+        // stays here.
+        if (e is SidekickException && e.status == 410) {
+          t
+            ..state = TransferState.failed
+            ..error = 'Stopped on ${d.name}';
+          stoppedThere = true;
+          notifyListeners();
+          break;
+        }
         failure ??= e;
         _noteFailure(d, e);
         t
@@ -2179,6 +2190,22 @@ class AppState extends ChangeNotifier {
       _notices.add(
         Notice(
           sent == 0 ? 'Stopped sending to ${d.name}' : 'Stopped: sent $sent of ${localFiles.length} files to ${d.name}',
+          info: true,
+        ),
+      );
+      return;
+    }
+    if (stoppedThere) {
+      if (sound) unawaited(playDeclineSound());
+      send._set(
+        SendPhase.failed,
+        error: sent == 0 ? 'Stopped on ${d.name}' : 'Stopped on ${d.name} after $sent of ${localFiles.length}',
+      );
+      _notices.add(
+        Notice(
+          sent == 0
+              ? '${d.name} stopped the transfer'
+              : '${d.name} stopped the transfer: $sent of ${localFiles.length} files arrived',
           info: true,
         ),
       );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:web_socket_channel/io.dart';
 
@@ -577,7 +578,7 @@ class PeerClient {
 
   /// How much of a file goes in one request over Wi-Fi: big enough to
   /// stay fast, small enough that a dropped connection costs little.
-  static const wifiPartSize = 4 * 1024 * 1024;
+  static const wifiPartSize = 8 * 1024 * 1024;
 
   /// Sends [file] over Wi-Fi in parts (`/v1/fs/upload/part`). It starts by
   /// asking where the other device is (an empty part), so a second call
@@ -599,12 +600,25 @@ class PeerClient {
         if (cancelled?.call() ?? false) throw SidekickException(cancelledMessage);
         final start = offset;
         final length = bytes.length;
-        final answer = await _wifiPart(
-          {...query, 'upload': uploadId, 'offset': '$start', 'total': '$total'},
-          bytes,
-          (sent) => onProgress?.call((start + sent).clamp(0, total), total),
-        );
+        // Read the next part from disk while this one goes over the network
+        // (5.0): the disk and the Wi-Fi work at the same time.
+        final nextAt = start + length;
+        final next = length > 0 && nextAt < total
+            ? raf.setPosition(nextAt).then((f) => f.read((total - nextAt).clamp(0, wifiPartSize)))
+            : null;
+        final Map<String, dynamic> answer;
+        try {
+          answer = await _wifiPart(
+            {...query, 'upload': uploadId, 'offset': '$start', 'total': '$total'},
+            bytes,
+            (sent) => onProgress?.call((start + sent).clamp(0, total), total),
+          );
+        } catch (_) {
+          await next?.catchError((_) => Uint8List(0));
+          rethrow;
+        }
         if (answer['path'] is String) {
+          await next?.catchError((_) => Uint8List(0));
           onProgress?.call(total, total);
           return answer['path'] as String;
         }
@@ -613,9 +627,17 @@ class PeerClient {
         // A part went over but nothing moved: something's wrong on the other
         // side, and asking forever wouldn't fix it.
         stuck = length > 0 && offset == start ? stuck + 1 : 0;
-        if (stuck >= 3 || offset > total) throw SidekickException('The other device stopped taking the file.');
-        await raf.setPosition(offset);
-        bytes = await raf.read((total - offset).clamp(0, wifiPartSize));
+        if (stuck >= 3 || offset > total) {
+          await next?.catchError((_) => Uint8List(0));
+          throw SidekickException('The other device stopped taking the file.');
+        }
+        final prefetched = next == null ? null : await next;
+        if (prefetched != null && offset == nextAt) {
+          bytes = prefetched;
+        } else {
+          await raf.setPosition(offset);
+          bytes = await raf.read((total - offset).clamp(0, wifiPartSize));
+        }
       }
     } finally {
       await raf.close();
@@ -629,11 +651,14 @@ class PeerClient {
       final req = await _http.openUrl('POST', _uri('/v1/fs/upload/part', query));
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       req.contentLength = bytes.length;
-      const slice = 64 * 1024;
+      // Slices are views, not copies.
+      const slice = 256 * 1024;
+      final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
       var done = 0;
       await req.addStream(
         Stream.fromIterable([
-          for (var i = 0; i < bytes.length; i += slice) bytes.sublist(i, (i + slice).clamp(0, bytes.length)),
+          for (var i = 0; i < data.length; i += slice)
+            Uint8List.sublistView(data, i, (i + slice).clamp(0, data.length)),
         ]).map((chunk) {
           done += chunk.length;
           sent(done);

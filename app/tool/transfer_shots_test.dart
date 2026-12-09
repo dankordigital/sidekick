@@ -181,6 +181,65 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // 5.0's motion, caught mid-move: the sending list blurring at its edges
+  // and the percent rolling (motion_*.png).
+  testWidgets('motion', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.runAsync(_loadFonts);
+    final out = Directory('build/screenshots')..createSync(recursive: true);
+    final key = GlobalKey();
+    Future<void> grab(String name) async {
+      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File(p.join(out.path, '$name.png')).writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }
+
+    final device = PairedDevice(
+      id: 'mac',
+      name: 'Pixel 9',
+      platform: DevicePlatform.android,
+      token: 't',
+      fingerprint: 'f',
+      key: 'k',
+    );
+    final names = [for (var i = 0; i < 12; i++) 'IMG_${2041 + i}.HEIC'];
+    final send = OutgoingSend(device: device, names: names, total: 12 * 4000000, sizes: List.filled(12, 4000000))
+      ..phase = SendPhase.sending
+      ..done = 18 * 1000000
+      ..current = 4;
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          theme: sidekickTheme(sidekick4Scheme()),
+          debugShowCheckedModeBanner: false,
+          home: SendingScreen(send: send),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    await grab('motion_list_blur');
+    // The percent rolling from 37% to 41%.
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pump(const Duration(milliseconds: 600));
+    send
+      ..done = 20 * 1000000
+      ..notifyListeners();
+    await tester.pump();
+    for (var f = 0; f < 4; f++) {
+      await tester.pump(const Duration(milliseconds: 60));
+      await grab('motion_percent_rolling_$f');
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   // The small corner window on Windows and Mac, at its real size (2x).
   testWidgets('notices and problems', (tester) async {
     // notice*.png: two short notices over the tab bar, their bars part-way;

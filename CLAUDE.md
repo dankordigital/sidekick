@@ -75,6 +75,13 @@ release. Keep this file for how things work now, not for history.
   - **Flat look** (the owner's call: "less vibecoded"): no decorative
     gradients or glows (solid theme colors; the glass theme's backdrop is
     the exception).
+  - **Motion comes into focus** (5.0, the owner's call): `Entrance`
+    also blurs in (8 → 0); `ui/motion.dart` `ScrollBlur` blurs, fades and
+    shrinks a row near a list's edge when there's more to scroll that way
+    (sending files, Chat, Devices; measured after layout), `RollingNumber`
+    rolls changed digits with a vertical blur (the sending percent). Both
+    keep the same widget tree (`ImageFiltered.enabled`) so children keep
+    their state. Reduced motion: off.
   - Motion is Apple-like (2.17.1): Apple's push between pages on every
     platform (`CupertinoPageTransitionsBuilder`, from `cupertino_ui`), tabs
     switch at once with a quick fade-in, and `Entrance` fades in rising a
@@ -485,7 +492,12 @@ release. Keep this file for how things work now, not for history.
   Downloads resume with `offset` (the answer's `x-sidekick-offset` says
   where it starts). The server remembers finished uploads for 10 min, so
   a lost last answer never makes a second copy, and counts Wi-Fi parts
-  for the receiver's progress. **Stop** while sending (`OutgoingSend.
+  for the receiver's progress. **Stop on the receiver** (5.0: the card and the corner
+  pop-up, `TransferOffer.stopReceiving`): the half-way file is dropped and
+  every further upload with that ticket gets 410 "<name> stopped
+  receiving", which the sender shows as "<name> stopped the transfer".
+  Wi-Fi parts are 8 MB (the server takes up to 16 MB since 3.0), the next
+  one read while the current one is sent. **Stop** while sending (`OutgoingSend.
   cancel`) tells the receiver (`/v1/transfer/cancel` on an accepted offer
   → `TransferOffer.stopped`, half-sent parts deleted). Older devices get
   the single-stream upload, without resuming.

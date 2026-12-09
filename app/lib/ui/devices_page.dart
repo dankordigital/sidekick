@@ -15,6 +15,7 @@ import 'files_page.dart';
 import 'kit.dart';
 import 'text_messages.dart';
 import 'transfer_screens.dart';
+import 'motion.dart';
 import 'widgets.dart';
 
 /// Sidekick 4.0's Devices tab, built to match the design (Devices.png,
@@ -39,7 +40,10 @@ class DevicesPage extends StatelessWidget {
       final nearby = state.nearby;
       final waiting = state.waitingOffers.where((o) => o.isOpen).toList();
       var n = 0;
-      Widget enter(Widget child) => Entrance(index: n++, child: child);
+      Widget enter(Widget child) => Entrance(
+        index: n++,
+        child: ScrollBlur(child: child),
+      );
       return ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         children: [

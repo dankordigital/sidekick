@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
@@ -233,7 +234,7 @@ class Entrance extends StatefulWidget {
 }
 
 class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin {
-  static const _step = 24, _length = 320;
+  static const _step = 28, _length = 420;
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: _length + _step * widget.index.clamp(0, 8)),
@@ -259,11 +260,22 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
 
   @override
   // Transitions, not a rebuild per frame.
+  // 5.0: it also comes into focus, blurred at first.
   Widget build(BuildContext context) => FadeTransition(
     opacity: _t,
     child: SlideTransition(
-      position: Tween(begin: const Offset(0, 0.02), end: Offset.zero).animate(_t),
-      child: widget.child,
+      position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(_t),
+      child: AnimatedBuilder(
+        animation: _t,
+        child: widget.child,
+        // Always the same widgets (only [enabled] changes), so the child
+        // keeps its state when the blur ends.
+        builder: (_, child) => ImageFiltered(
+          enabled: _t.value < 0.99,
+          imageFilter: ImageFilter.blur(sigmaX: 8 * (1 - _t.value), sigmaY: 8 * (1 - _t.value)),
+          child: child,
+        ),
+      ),
     ),
   );
 }

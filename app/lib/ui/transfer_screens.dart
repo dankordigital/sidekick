@@ -10,6 +10,7 @@ import '../core/server.dart';
 import '../platform/sound.dart';
 import 'kit.dart';
 import 'lucide.dart';
+import 'motion.dart';
 import 'widgets.dart';
 
 // ------------------------------------------------------------------ sender
@@ -186,7 +187,7 @@ class _SendingScreenState extends State<SendingScreen> {
                 const SizedBox(height: 18),
                 KPanel(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                  child: Column(children: [for (var i = 0; i < send.names.length; i++) _file(i)]),
+                  child: Column(children: [for (var i = 0; i < send.names.length; i++) ScrollBlur(child: _file(i))]),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
@@ -256,6 +257,12 @@ class _SendingScreenState extends State<SendingScreen> {
               }
               case final icon?)
             Icon(icon, size: 52, color: _ringColor)
+          else if (big.endsWith('%'))
+            // The percent rolls digit by digit, blurred while it moves (5.0).
+            RollingNumber(
+              big,
+              style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w700, color: K.text),
+            )
           else
             Text(
               big,
@@ -494,6 +501,12 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
     _leave();
   }
 
+  /// Stop while receiving (5.0): the sender is told and stops too.
+  void _stop() {
+    if (widget.sounds) unawaited(playDeclineSound());
+    unawaited(offer.stopReceiving());
+  }
+
   @override
   Widget build(BuildContext context) {
     final files = offer.files;
@@ -507,7 +520,7 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
       _Stage.asking => ('$from wants to send you $what', K.amber),
       _Stage.receiving => ('Receiving from $from…', K.text),
       _Stage.done => ('All here', K.ok),
-      _Stage.gone => ('$from stopped sending', K.muted),
+      _Stage.gone => (offer.stoppedHere ? 'Stopped' : '$from stopped sending', K.muted),
     };
     final card = Column(
       mainAxisSize: MainAxisSize.min,
@@ -718,7 +731,17 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                   style: const TextStyle(fontSize: 13, color: K.muted, fontFeatures: [FontFeature.tabularFigures()]),
                 ),
                 const SizedBox(height: 16),
-                KPill('Hide', style: KPillStyle.outline, onPressed: _leave),
+                Row(
+                  children: [
+                    Expanded(
+                      child: KPill('Stop', style: KPillStyle.dark, onPressed: _stop),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: KPill('Hide', style: KPillStyle.outline, onPressed: _leave),
+                    ),
+                  ],
+                ),
               ],
             ),
             _ => const SizedBox(height: 8, width: double.infinity),

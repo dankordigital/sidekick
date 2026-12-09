@@ -564,6 +564,40 @@ void main() {
     await expectLater(client.upload(upload, ticket: ticket), throwsA(isA<SidekickException>()));
   });
 
+  test('the receiver can stop part-way: the sender hears it (5.0)', () async {
+    final client = await pair();
+    final size = PeerClient.wifiPartSize * 2 + 10;
+    final upload = File(p.join(tmp.path, 'big2.bin'))..writeAsBytesSync(List.filled(size, 5));
+    final offered = pc.server.events.only<TransferOffered>().first;
+    final reply = client.offerFiles('offer-h', [('big2.bin', size)]);
+    final offer = (await offered).offer..accept();
+    final ticket = (await reply).ticket!;
+    final done = offer.progress.drain<void>();
+    Object? error;
+    var stopping = false;
+    await client
+        .upload(
+          upload,
+          ticket: ticket,
+          uploadId: 'stop-h',
+          onProgress: (sent, _) {
+            if (!stopping && sent >= PeerClient.wifiPartSize) {
+              stopping = true;
+              unawaited(offer.stopReceiving());
+            }
+          },
+        )
+        .catchError((Object e) {
+          error = e;
+          return '';
+        });
+    await done;
+    expect(offer.stoppedHere, isTrue);
+    expect(error, isA<SidekickException>().having((e) => e.status, 'status', 410));
+    final received = Directory(p.join(pc.home.path, 'Received'));
+    expect(received.existsSync() ? received.listSync() : const [], isEmpty, reason: 'the half-sent file is gone');
+  });
+
   test('errors read like sentences', () {
     expect(describeError(const SocketException('Connection refused')), contains("Couldn't reach"));
     expect(describeError(ArgumentError('No host specified in URI https://:1/x')), 'Something went wrong. Try again.');

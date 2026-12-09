@@ -14,6 +14,7 @@ import 'files_page.dart';
 import 'kit.dart';
 import 'lucide.dart';
 import 'ping.dart';
+import 'motion.dart';
 import 'widgets.dart';
 
 /// Sidekick 4.0's Chat tab: one place per paired device for everything the
@@ -174,29 +175,31 @@ class _ChatPageState extends State<ChatPage> {
       reverse: true,
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: items.length,
-      itemBuilder: (context, i) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // "Tuesday", "Today": above the first thing of each day.
-            if (i == items.length - 1 || !_sameDay(items[i + 1].at, items[i].at))
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 14),
-                child: Text(
-                  _dayLabel(items[i].at),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      itemBuilder: (context, i) => ScrollBlur(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // "Tuesday", "Today": above the first thing of each day.
+              if (i == items.length - 1 || !_sameDay(items[i + 1].at, items[i].at))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, bottom: 14),
+                  child: Text(
+                    _dayLabel(items[i].at),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
                 ),
+              _ItemCard(
+                key: ValueKey(items[i].id),
+                item: items[i],
+                device: d,
+                state: state,
+                fresh: i == 0 && DateTime.now().difference(items[i].at) < const Duration(seconds: 3),
               ),
-            _ItemCard(
-              key: ValueKey(items[i].id),
-              item: items[i],
-              device: d,
-              state: state,
-              fresh: i == 0 && DateTime.now().difference(items[i].at) < const Duration(seconds: 3),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

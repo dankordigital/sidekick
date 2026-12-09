@@ -156,6 +156,22 @@ class TransferOffer {
     if (!_progress.isClosed) _progress.close();
   }
 
+  /// Stopped here, on the receiving device (5.0): the sender hears it on its
+  /// next part (`410`) and stops too.
+  bool stoppedHere = false;
+
+  /// Drops the half-received files (set by the server once accepted).
+  Future<void> Function()? _dropPartials;
+
+  /// Stop while receiving: keeps what's already in, drops the file that was
+  /// half-way, and refuses the rest.
+  Future<void> stopReceiving() async {
+    if (stopped || complete || isOpen) return;
+    stoppedHere = true;
+    _stop();
+    await _dropPartials?.call();
+  }
+
   void _close(OfferAnswer answer) {
     if (!_answer.isCompleted) _answer.complete(answer);
   }
@@ -803,6 +819,7 @@ class SidekickServer {
     _tickets.removeWhere((_, t) => DateTime.now().isAfter(t.expires));
     final ticket = newToken();
     _tickets[ticket] = _Ticket(peer.id, offer);
+    offer._dropPartials = () => _dropPartialsOf(offer);
     return _json({'accepted': true, 'answer': answer.name, 'ticket': ticket});
   }
 
@@ -816,14 +833,21 @@ class SidekickServer {
     } else if (!offer.complete) {
       // Already accepted and on its way: stop taking it, and drop the halves.
       _tickets.removeWhere((_, t) => t.offer == offer);
-      for (final e in _partUploads.entries.where((e) => e.value.ticket?.offer == offer).toList()) {
-        _partUploads.remove(e.key);
-        await e.value.partial.delete().catchError((_) => e.value.partial);
-      }
+      await _dropPartialsOf(offer);
       offer._stop();
     }
     return _json({'ok': true});
   }
+
+  Future<void> _dropPartialsOf(TransferOffer offer) async {
+    for (final e in _partUploads.entries.where((e) => e.value.ticket?.offer == offer).toList()) {
+      _partUploads.remove(e.key);
+      await e.value.partial.delete().catchError((_) => e.value.partial);
+    }
+  }
+
+  /// What a sender hears when the receiving device pressed Stop.
+  Response _stoppedHere() => _error(410, '${self().name} stopped receiving');
 
   /// Files sent to the receive folder need a ticket from an accepted offer
   /// (a paired device browsing a folder already has full file access). Uses
@@ -831,6 +855,7 @@ class SidekickServer {
   (_Ticket?, Response?) _takeTicket(Request r, String? dirParam) {
     if (dirParam != null && dirParam.isNotEmpty) return (null, null);
     var ticket = _tickets[r.url.queryParameters['ticket'] ?? ''];
+    if (ticket != null && ticket.offer.stoppedHere) return (null, _stoppedHere());
     final valid =
         ticket != null &&
         ticket.peerId == _peer(r).id &&
@@ -903,6 +928,7 @@ class SidekickServer {
 
     var up = _partUploads[id];
     if (up != null && up.peerId != _peer(r).id) return _error(403, 'Not your upload');
+    if ((up?.ticket ?? _tickets[q['ticket'] ?? ''])?.offer.stoppedHere ?? false) return _stoppedHere();
     if (up == null) {
       if (offset != 0) return _error(409, 'The transfer was interrupted. Send it again.');
       final dirParam = q['dir'];
@@ -934,7 +960,7 @@ class SidekickServer {
         return _error(400, 'More data than announced');
       }
       try {
-        await up.partial.writeAsBytes(body, mode: FileMode.append, flush: true);
+        await up.partial.writeAsBytes(body, mode: FileMode.append);
       } catch (e) {
         await _dropPartUpload(id, up);
         rethrow;
@@ -996,6 +1022,7 @@ class SidekickServer {
       await sink.addStream(
         r.read().map((chunk) {
           size += chunk.length;
+          if (ticket?.offer.stoppedHere ?? false) throw const FileSystemException('Stopped');
           // Over Bluetooth, [bleReceiving] already counted it on arrival.
           if (!_overBluetooth(r)) ticket?.offer._addReceived(chunk.length);
           return chunk;
@@ -1020,6 +1047,7 @@ class SidekickServer {
       ticket?.offer._fileDone(0);
       await sink.close().catchError((_) {});
       if (await partial.exists()) await partial.delete();
+      if (ticket?.offer.stoppedHere ?? false) return _stoppedHere();
       rethrow;
     }
   }
