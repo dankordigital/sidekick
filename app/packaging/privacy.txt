@@ -1,5 +1,5 @@
 SIDEKICK PRIVACY POLICY
-Effective 5 October 2026 (updated 15 November 2026 for Sidekick 4.0)
+Effective 5 October 2026 (updated 9 December 2026 for Sidekick 5.1)
 
 THE SHORT VERSION
 
@@ -104,6 +104,8 @@ PERMISSIONS, AND WHY
 
 - Local network (all devices): to find and talk to your devices.
 - Bluetooth (all devices): to connect when one of them isn't on Wi-Fi.
+- Install apps (Android): to install Sidekick's own updates. Android asks
+  you before each one.
   While both are, Sidekick only uses Wi-Fi.
 - Notifications (iPhone and Android): to show a file request while
   Sidekick is in the background, with Accept and Decline, and on Android
@@ -148,8 +150,13 @@ WHAT WE DON'T DO
 
 - No account or sign-in.
 - No analytics, tracking, advertising or crash reports.
-- No servers: Sidekick never contacts us, and it doesn't go online to check
-  for updates.
+- No servers of ours: Sidekick never contacts us. To update itself (Settings
+  -> Update automatically, on unless you turn it off), it asks GitHub, where
+  Sidekick is published, for the newest version a minute after it starts and
+  every six hours, and downloads it from GitHub. GitHub sees your IP address
+  and that Sidekick asked, nothing else: no name, no ID, no files (see
+  GitHub's privacy statement). With it off, Sidekick only asks when you
+  press Check for updates.
 - We don't sell or share data. We don't have any.
 
 THE WEBSITE

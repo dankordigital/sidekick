@@ -4,6 +4,11 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.0
+- **Sidekick updates itself:** a minute after it starts and every six hours it asks GitHub for a newer version, downloads it and installs it once nothing is being sent or received. Windows: the installer runs silently (Windows asks once) and starts Sidekick again. Mac: the new app replaces this one and opens (or the .dmg opens, if this copy can't be replaced). Linux AppImage: replaced and restarted. Android: Android's installer asks "Update Sidekick?". iPhone: says a new version is out (AltStore updates it). Settings → Updates: "Update automatically" (on) and "Check for updates". The privacy policy says so.
+- **A desktop layout on computers:** a real sidebar (sections, your devices with a status dot, "Ready" at the bottom) instead of the phone-style rail, denser text and smaller buttons, hover states.
+- **The window opens at 4:3** (1120 × 840) on Windows, Mac and Linux.
+
 ## 5.0.0
 - **Stop on both devices:** the receiving device now has Stop too (the phone's card, the computer's corner pop-up). It keeps the files already in, drops the one that was half-way, and the sender hears it at once ("Pixel 9 stopped the transfer").
 - **Hide, then find it again:** files coming in show on Devices as "Receiving from …" with the percent; tap it for the card. The sheet's handle sits in the middle.

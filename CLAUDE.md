@@ -267,6 +267,23 @@ release. Keep this file for how things work now, not for history.
   `SKIP_APPIMAGE=1` for a quick local check. CI's `linux` job is a matrix
   (ubuntu-22.04 x64, ubuntu-22.04-arm arm64; arm64 may fail without
   blocking a release). Bluetooth isn't offered on Linux.
+- **Updates** (5.1, the owner's call: automatic): `core/updates.dart`
+  (`Release`, which file each install takes; tested) and
+  `platform/updater.dart` (GitHub's `releases/latest`, download, install:
+  Windows `SidekickSetup /S --launch [--no-desktop]` (`--launch` is the
+  installer's, 5.1); Mac swaps Sidekick.app from the .dmg after quitting
+  (or opens the .dmg when it can't write there); Linux replaces the
+  AppImage; Android `installUpdate` → `Updates.kt` (PackageInstaller,
+  `REQUEST_INSTALL_PACKAGES`; Android asks); iPhone only says so).
+  `AppState.checkForUpdates`: 1 min after start, then every 6 h; never
+  while busy (`_busyForUpdate`). Settings → Updates (pref `autoUpdate`,
+  on). The privacy policies say it asks GitHub.
+- **Computers get a desktop layout** (5.1, the owner's call: "not like a
+  big mobile app"): `ui/desktop_sidebar.dart` `DesktopSidebar` (232 wide:
+  sections, paired devices, status) on Windows, Mac and Linux, content
+  text at 90 %, `KPill` 36/30 tall there. Tablets keep `SideRail`. The
+  window opens at 1120 × 840 (4:3: runner main.cpp, my_application.cc,
+  MainMenu.xib).
 - `.github/workflows/build.yml`: CI and releases.
 
 ## Conventions

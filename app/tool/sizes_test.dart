@@ -26,6 +26,7 @@ import 'package:sidekick/core/models.dart';
 import 'package:sidekick/core/server.dart';
 import 'package:sidekick/core/trust.dart';
 import 'package:sidekick/main.dart';
+import 'package:sidekick/ui/desktop_sidebar.dart';
 import 'package:sidekick/ui/dock.dart';
 import 'package:sidekick/platform/files.dart';
 import 'package:sidekick/platform/input.dart';
@@ -159,14 +160,18 @@ void main() {
           // found by their label, as a screen reader finds them.
           // Only the tab bar's own: Send is also a button on Devices.
           var target = find.descendant(
-            of: find.byType(SideRail),
+            of: find.byWidgetPredicate((w) => w is DesktopSidebar || w is SideRail),
             matching: find.byWidgetPredicate((w) => w is Text && w.data?.toLowerCase() == tab.toLowerCase()),
           );
           if (target.evaluate().isEmpty) {
             target = find.descendant(of: find.byType(FloatingDock), matching: find.bySemanticsLabel(tab));
           }
           // Wide windows show Chat beside Devices, not as a tab.
-          if (target.evaluate().isEmpty && tab == 'Chat' && find.byType(SideRail).evaluate().isNotEmpty) continue;
+          if (target.evaluate().isEmpty &&
+              tab == 'Chat' &&
+              find.byWidgetPredicate((w) => w is DesktopSidebar || w is SideRail).evaluate().isNotEmpty) {
+            continue;
+          }
           if (target.evaluate().isEmpty) {
             overflows.add('$name: no "$tab" tab to tap');
             continue;

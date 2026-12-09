@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../core/models.dart';
 import 'lucide.dart';
+import 'widgets.dart' show isMobile;
 
 /// The design's colours.
 abstract final class K {
@@ -295,7 +296,8 @@ class _KPillState extends State<KPill> {
       KPillStyle.amber => (K.amber, const Color(0xFF241800), null),
     };
     final enabled = widget.onPressed != null;
-    final h = widget.small ? 34.0 : 44.0;
+    // Computers: desktop-sized buttons (5.1); phones keep finger-sized ones.
+    final h = isMobile ? (widget.small ? 34.0 : 44.0) : (widget.small ? 30.0 : 36.0);
     return Semantics(
       button: true,
       enabled: enabled,

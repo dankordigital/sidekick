@@ -178,6 +178,10 @@ class MainActivity : FlutterActivity() {
                             Notifications.cancel(this, call.argument<String>("id") ?: "")
                             result.success(null)
                         }
+                        "installUpdate" -> {
+                            Updates.install(this, call.argument<String>("path") ?: "")
+                            result.success(null)
+                        }
                         "setAppIcon" -> {
                             setAppIcon(call.argument<String>("name") ?: "ink")
                             result.success(null)

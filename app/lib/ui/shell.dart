@@ -15,6 +15,7 @@ import '../platform/live_activity.dart';
 import '../platform/notifications.dart';
 import '../platform/sound.dart';
 import 'chat_page.dart';
+import 'desktop_sidebar.dart';
 import 'devices_page.dart';
 import 'kit.dart';
 import 'direct_wifi.dart';
@@ -295,6 +296,42 @@ class _ShellState extends State<Shell> {
                 DockItem(icon: d.icon, selectedIcon: d.selected, label: d.label, lucide: d.lucide),
             ],
           ),
+        ),
+      );
+    }
+
+    // Computers (5.1): a desktop app's sidebar and denser content, not a
+    // big phone. Tablets keep the rail.
+    if (!isMobile) {
+      final mq = MediaQuery.of(context);
+      return Scaffold(
+        backgroundColor: K.page,
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DesktopSidebar(
+              state: state,
+              index: shown,
+              split: split,
+              onTap: _go,
+              onDevice: (id) {
+                state.select(id);
+                _go(split ? 0 : 1);
+              },
+              items: [
+                for (final (i, d) in _destinations.indexed)
+                  if (!(split && i == 1)) (i, d.label, d.lucide),
+              ],
+            ),
+            const VerticalDivider(width: 1, thickness: 1, color: K.hair),
+            Expanded(
+              child: MediaQuery(
+                // Desktop density: a little smaller than on a phone.
+                data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 0.9)),
+                child: body,
+              ),
+            ),
+          ],
         ),
       );
     }

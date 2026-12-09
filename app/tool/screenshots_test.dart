@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sidekick/app_state.dart';
+import 'package:sidekick/ui/desktop_sidebar.dart';
 import 'package:sidekick/ui/devices_page.dart';
 import 'package:sidekick/core/client.dart';
 import 'package:sidekick/core/crypto.dart';
@@ -69,7 +70,7 @@ void main() {
   testWidgets('screenshots', (tester) async {
     // Widget tests fake all HTTP by default; this one needs real sockets.
     HttpOverrides.global = null;
-    tester.view.physicalSize = const Size(1280, 840);
+    tester.view.physicalSize = const Size(1120, 840); // the default window, 4:3 (5.1)
     tester.view.devicePixelRatio = 1;
     SharedPreferences.setMockInitialValues({'name': 'Gaming PC'});
     final out = Directory('build/screenshots')..createSync(recursive: true);
@@ -264,10 +265,10 @@ void main() {
     final zip = File(p.join(sample.path, 'Trail photos.zip'))..writeAsBytesSync(List.filled(45300, 0));
     final pdf = File(p.join(sample.path, 'Weekend plans.pdf'))..writeAsBytesSync(List.filled(2400, 0));
     sendSelection.value = [Picked.file(zip), Picked.file(pdf)];
-    await tester.tap(find.descendant(of: find.byType(SideRail), matching: find.text('Send')));
+    await tester.tap(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Send')));
     await shot('2-send');
     // Browse files is a device's own screen now (its hold menu).
-    unawaited(showFilesOf(tester.element(find.byType(SideRail)), state, state.paired.first));
+    unawaited(showFilesOf(tester.element(find.byType(DesktopSidebar)), state, state.paired.first));
     await shot('2b-files', waitForData: true);
     if (find.text('Home').evaluate().isNotEmpty) {
       await tester.tap(find.text('Home'));
@@ -275,12 +276,12 @@ void main() {
     }
     await tester.pageBack();
     await settle();
-    await tester.tap(find.descendant(of: find.byType(SideRail), matching: find.text('Remote')));
+    await tester.tap(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Remote')));
     await shot('3-remote', waitForData: true);
-    await tester.tap(find.descendant(of: find.byType(SideRail), matching: find.text('Settings')));
+    await tester.tap(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Settings')));
     await shot('5-settings');
     state.setThemeMode(ThemeMode.dark);
-    await tester.tap(find.descendant(of: find.byType(SideRail), matching: find.text('Devices')));
+    await tester.tap(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Devices')));
     await shot('6-devices-dark');
 
     // Phone layout. The 4.0 dock shows only the selected tab's name: the
@@ -346,7 +347,7 @@ void main() {
     state.setThemeColor('purple');
     state.setThemeMode(ThemeMode.light);
     state.setPureBlack(false);
-    tester.view.physicalSize = const Size(1280, 840);
+    tester.view.physicalSize = const Size(1120, 840); // the default window, 4:3 (5.1)
     await settle(); // let the theme change finish first
     await tester.pumpWidget(
       RepaintBoundary(

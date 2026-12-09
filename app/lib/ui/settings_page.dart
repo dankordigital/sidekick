@@ -225,6 +225,35 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
+                    _label('Updates'),
+                    KPanel(
+                      child: Column(
+                        children: [
+                          _Switch(
+                            'Update automatically',
+                            state.autoUpdate,
+                            state.setAutoUpdate,
+                            detail: state.updateStatus.isNotEmpty
+                                ? state.updateStatus
+                                : state.appVersion.isEmpty
+                                ? 'New versions install by themselves'
+                                : 'Sidekick ${state.appVersion} · new versions install by themselves',
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: KPill(
+                                'Check for updates',
+                                style: KPillStyle.dark,
+                                small: true,
+                                onPressed: () => state.checkForUpdates(byHand: true),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     _label('App icon'),
                     KPanel(
                       padding: const EdgeInsets.all(14),

@@ -8,6 +8,7 @@ import 'package:sidekick/core/crypto.dart';
 import 'package:sidekick/core/discovery.dart';
 import 'package:sidekick/core/errors.dart';
 import 'package:sidekick/core/models.dart';
+import 'package:sidekick/core/updates.dart';
 import 'package:sidekick/core/pairing_qr.dart';
 import 'package:sidekick/core/server.dart';
 import 'package:sidekick/core/text_message.dart';
@@ -596,6 +597,37 @@ void main() {
     expect(error, isA<SidekickException>().having((e) => e.status, 'status', 410));
     final received = Directory(p.join(pc.home.path, 'Received'));
     expect(received.existsSync() ? received.listSync() : const [], isEmpty, reason: 'the half-sent file is gone');
+  });
+
+  test('updates: the newest release and the file for each device (5.1)', () {
+    final json = {
+      'tag_name': 'v5.1.0',
+      'html_url': 'https://github.com/dankordigital/sidekick/releases/tag/v5.1.0',
+      'assets': [
+        for (final n in [
+          'SidekickSetup-5.1.0.exe',
+          'Sidekick-5.1.0-Apple-silicon.dmg',
+          'Sidekick-5.1.0-Intel.dmg',
+          'Sidekick-5.1.0.apk',
+          'Sidekick-5.1.0-linux-x64.AppImage',
+        ])
+          {'name': n, 'browser_download_url': 'https://example.invalid/$n'},
+      ],
+    };
+    final r = Release.fromJson(json)!;
+    expect(r.version, '5.1.0');
+    expect(r.isNewerThan('5.0.0'), isTrue);
+    expect(r.isNewerThan('5.1.0'), isFalse);
+    expect(r.isNewerThan('5.10.0'), isFalse);
+    expect(r.isNewerThan(''), isFalse, reason: 'unknown own version: never update');
+    expect(r.fileFor(UpdateTarget.windows), 'SidekickSetup-5.1.0.exe');
+    expect(r.fileFor(UpdateTarget.macIntel), 'Sidekick-5.1.0-Intel.dmg');
+    expect(r.fileFor(UpdateTarget.android), 'Sidekick-5.1.0.apk');
+    expect(r.fileFor(UpdateTarget.linuxArm64AppImage), isNull, reason: 'not in this release');
+    expect(r.fileFor(UpdateTarget.none), isNull);
+    expect(Release.fromJson({...json, 'prerelease': true}), isNull);
+    expect(Release.fromJson({...json, 'tag_name': 'nightly'}), isNull);
+    expect(Release.fromJson('nope'), isNull);
   });
 
   test('errors read like sentences', () {

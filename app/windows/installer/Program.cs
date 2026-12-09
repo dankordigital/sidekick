@@ -15,7 +15,7 @@ namespace SidekickSetup
     /// removes it.
     ///
     ///   SidekickSetup.exe                 the window
-    ///   SidekickSetup.exe /S [/D=folder] [--no-desktop]   silently (needs admin)
+    ///   SidekickSetup.exe /S [/D=folder] [--no-desktop] [--launch]   silently (needs admin)
     ///   "Uninstall Sidekick.exe" [/S] [--keep-settings]
     ///   --screenshots folder              renders every screen to PNGs (CI)
     ///   --read-aumid shortcut.lnk out.txt  writes a shortcut's AppUserModelID (CI)
@@ -75,6 +75,8 @@ namespace SidekickSetup
                 var dir = options.Dir ?? Steps.Installed().Dir ?? Steps.DefaultDir;
                 var desktop = !options.NoDesktop;
                 Steps.Install(dir, desktop, (f, what) => { });
+                // Sidekick's own updates (5.1) start it again afterwards.
+                if (options.Launch) Steps.Launch(dir);
             }
             else
             {
@@ -88,6 +90,9 @@ namespace SidekickSetup
     class Options
     {
         public bool Silent;
+
+        /// <summary>--launch: start Sidekick once a silent install is done.</summary>
+        public bool Launch;
         public string Dir;
         public bool NoDesktop;
 
@@ -120,6 +125,9 @@ namespace SidekickSetup
                         break;
                     case "--dir":
                         o.Dir = Next();
+                        break;
+                    case "--launch":
+                        o.Launch = true;
                         break;
                     case "--no-desktop":
                         o.NoDesktop = true;

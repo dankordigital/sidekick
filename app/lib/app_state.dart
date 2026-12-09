@@ -22,6 +22,7 @@ import 'core/server.dart';
 import 'core/history.dart';
 import 'core/text_message.dart';
 import 'core/trust.dart';
+import 'core/updates.dart';
 import 'platform/app_icon.dart';
 import 'platform/android.dart';
 import 'platform/apple_p2p.dart';
@@ -37,6 +38,7 @@ import 'platform/phone_relay.dart';
 import 'platform/input.dart';
 import 'platform/secret_store.dart';
 import 'platform/sound.dart';
+import 'platform/updater.dart';
 import 'core/host.dart';
 
 part 'demo/demo_state.dart';
@@ -413,6 +415,104 @@ class AppState extends ChangeNotifier {
     QuickSave.on => false,
   };
 
+  // ------------------------------------------------------------ updates (5.1)
+
+  /// Settings → Update automatically (on by default): checks GitHub for a
+  /// newer release now and then, downloads it and installs it when nothing
+  /// is being sent or received.
+  bool autoUpdate = true;
+
+  /// A newer release, once one is found.
+  Release? update;
+
+  /// What Settings says about updates ("Downloading Sidekick 5.1.0… 40%").
+  String updateStatus = '';
+  bool _updating = false;
+  Timer? _updateTimer;
+
+  void setAutoUpdate(bool value) {
+    autoUpdate = value;
+    _prefs.setBool('autoUpdate', value);
+    notifyListeners();
+    if (value) unawaited(checkForUpdates());
+  }
+
+  /// Something's going on that an update (which restarts Sidekick) would cut.
+  bool get _busyForUpdate =>
+      transfers.any((t) => t.state == TransferState.running) ||
+      receivingOffers.isNotEmpty ||
+      waitingOffers.isNotEmpty ||
+      activeRemoteSessions.isNotEmpty ||
+      ringingFrom != null;
+
+  /// Looks for a newer release; with [byHand] (Settings → Check now) it says
+  /// so either way and updates even with automatic updates off.
+  Future<void> checkForUpdates({bool byHand = false}) async {
+    if (_updating || appVersion.isEmpty) return;
+    if (byHand) {
+      updateStatus = 'Checking…';
+      notifyListeners();
+    }
+    final latest = await Updater.latest();
+    if (latest == null) {
+      if (byHand) updateStatus = "Couldn't check for updates. Try again later.";
+      notifyListeners();
+      return;
+    }
+    if (!latest.isNewerThan(appVersion)) {
+      update = null;
+      updateStatus = byHand ? 'Sidekick $appVersion is the newest' : '';
+      notifyListeners();
+      return;
+    }
+    update = latest;
+    final v = latest.version;
+    final target = await Updater.target();
+    final file = latest.fileFor(target);
+    if (file == null || (!autoUpdate && !byHand)) {
+      updateStatus = Host.isIOS
+          ? 'Sidekick $v is out: AltStore updates it'
+          : file == null
+          ? 'Sidekick $v is out: get it at getsidekick.app'
+          : 'Sidekick $v is out';
+      notifyListeners();
+      return;
+    }
+    _updating = true;
+    try {
+      var shown = -1;
+      updateStatus = 'Downloading Sidekick $v…';
+      notifyListeners();
+      final downloaded = await Updater.download(
+        latest.assets[file]!,
+        file,
+        progress: (f) {
+          final pct = (f * 100).floor();
+          if (pct == shown) return;
+          shown = pct;
+          updateStatus = 'Downloading Sidekick $v… $pct%';
+          notifyListeners();
+        },
+      );
+      // Never in the middle of something: an update restarts Sidekick. And
+      // Android's installer needs Sidekick on screen to ask.
+      while (_busyForUpdate ||
+          (Host.isAndroid && WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)) {
+        updateStatus = 'Sidekick $v will install when nothing is being sent';
+        notifyListeners();
+        await Future<void>.delayed(const Duration(seconds: 20));
+      }
+      updateStatus = Host.isAndroid ? 'Installing Sidekick $v: tap Update' : 'Installing Sidekick $v…';
+      notifyListeners();
+      await Updater.install(target, downloaded);
+    } catch (_) {
+      updateStatus = "Couldn't update to Sidekick $v. It tries again later.";
+    } finally {
+      _updating = false;
+      notifyListeners();
+    }
+  }
+
   /// Settings → Auto-load (Windows, Mac; on by default): starts at login,
   /// in the tray.
   bool autoLoad = true;
@@ -605,6 +705,7 @@ class AppState extends ChangeNotifier {
         ((_prefs.getBool('askBeforeReceiving') ?? true) ? QuickSave.favourites : QuickSave.on);
     alwaysAccept.addAll(_prefs.getStringList('alwaysAccept') ?? const []);
     autoLoad = _prefs.getBool('autoLoad') ?? true;
+    autoUpdate = _prefs.getBool('autoUpdate') ?? true;
     // One switch since 2.4.1; before, two (off if either was off).
     sound =
         _prefs.getBool('sound') ??
@@ -771,6 +872,11 @@ class AppState extends ChangeNotifier {
     if (sendScreenshots && PhoneRelay.screenshotsSupported) unawaited(PhoneRelay.watchScreenshots(true));
     // Written again each start while on: it follows the app if it moved.
     if (AutoLoad.supported) unawaited(AutoLoad.apply(autoLoad));
+    // Updates (5.1): a minute after start, then every six hours.
+    _updateTimer = Timer(const Duration(minutes: 1), () {
+      unawaited(checkForUpdates());
+      _updateTimer = Timer.periodic(const Duration(hours: 6), (_) => unawaited(checkForUpdates()));
+    });
 
     if (Host.isMacOS) {
       // Coming back from System Settings doesn't always count as "resumed".
@@ -831,6 +937,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _stopBluetooth() async {
     _bleTimer?.cancel();
+    _updateTimer?.cancel();
     _bleTimer = null;
     for (final s in _bluetoothSubs) {
       await s.cancel();
