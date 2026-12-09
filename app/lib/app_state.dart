@@ -389,6 +389,9 @@ class AppState extends ChangeNotifier {
   /// Requests still waiting for Accept or Decline, oldest first.
   final List<TransferOffer> waitingOffers = [];
 
+  /// Accepted offers still coming in (Devices: "Receiving").
+  final List<TransferOffer> receivingOffers = [];
+
   /// A Send started here: show it full screen.
   Stream<OutgoingSend> get sends => _sends.stream;
 
@@ -1917,8 +1920,21 @@ class AppState extends ChangeNotifier {
         // Waiting for an answer: Devices shows it as "Needs you" (4.0).
         waitingOffers.add(offer);
         notifyListeners();
-        offer.answer.whenComplete(() {
-          if (waitingOffers.remove(offer)) notifyListeners();
+        offer.answer.then((answer) {
+          waitingOffers.remove(offer);
+          // Accepted: Devices shows it while it comes in, so a hidden card
+          // can be opened again (5.0).
+          if (answer == OfferAnswer.accepted && !offer.complete) {
+            receivingOffers.add(offer);
+            offer.progress.listen(
+              null,
+              onDone: () {
+                receivingOffers.remove(offer);
+                notifyListeners();
+              },
+            );
+          }
+          notifyListeners();
         });
         _offers.add(offer);
       case Paired(:final device):

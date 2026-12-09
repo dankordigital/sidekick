@@ -6,6 +6,7 @@ starts at 1.1.3.
 
 ## 5.0.0
 - **Stop on both devices:** the receiving device now has Stop too (the phone's card, the computer's corner pop-up). It keeps the files already in, drops the one that was half-way, and the sender hears it at once ("Pixel 9 stopped the transfer").
+- **Hide, then find it again:** files coming in show on Devices as "Receiving from …" with the percent; tap it for the card. The sheet's handle sits in the middle.
 - **Faster Wi-Fi transfers:** 8 MB parts instead of 4 MB, the next part read from disk while the current one is on the network, no copying of each slice, and the receiver no longer forces every part to disk before answering.
 - **Motion that comes into focus:** everything that enters blurs in; lists (sending, Chat, Devices) blur and fade at the edge as they scroll; the sending percent rolls digit by digit, blurred while it moves. Reduced motion turns it off.
 

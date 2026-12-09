@@ -60,6 +60,10 @@ class DevicesPage extends StatelessWidget {
             enter(_BetterTogether(onConnect: () => showConnectOptions(context, state))),
           ],
           for (final offer in waiting) ...[const SizedBox(height: 16), enter(_NeedsYou(state: state, offer: offer))],
+          for (final offer in state.receivingOffers) ...[
+            const SizedBox(height: 16),
+            enter(_Receiving(state: state, offer: offer)),
+          ],
           if (favourites.isNotEmpty) ...[
             const SizedBox(height: 16),
             enter(const KLabel('Favorites', icon: Icons.star_border_rounded)),
@@ -177,6 +181,46 @@ class _NeedsYou extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Files coming in: where a hidden receiving card comes back (5.0).
+class _Receiving extends StatelessWidget {
+  const _Receiving({required this.state, required this.offer});
+  final AppState state;
+  final TransferOffer offer;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<int>(
+    stream: offer.progress,
+    initialData: offer.received,
+    builder: (context, snap) {
+      final total = offer.totalBytes;
+      final fraction = total > 0 ? ((snap.data ?? 0) / total).clamp(0.0, 1.0) : 0.0;
+      void open() => showIncomingOffer(context, offer, state: state);
+      return KPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KRow(
+              platform: offer.from.platform,
+              color: K.platformColor(offer.from.platform),
+              name: 'Receiving from ${offer.from.name}',
+              status: '${(fraction * 100).floor()}% · ${formatBytes(snap.data ?? 0)} of ${formatBytes(total)}',
+              statusColor: K.muted,
+              padding: EdgeInsets.zero,
+              onTap: open,
+              action: KPill('View', style: KPillStyle.dark, small: true, onPressed: open),
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(value: fraction, minHeight: 3, color: K.white, backgroundColor: K.btn),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Paired devices in one panel.

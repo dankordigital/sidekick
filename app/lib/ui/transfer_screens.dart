@@ -479,6 +479,8 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
   void _receive() {
     if (_stage != _Stage.asking) return;
     _countdown.stop();
+    // Opened again from Devices after Hide: carry on from where it is.
+    _received = offer.received;
     setState(() => _stage = _Stage.receiving);
     _progress = offer.progress.listen(
       (bytes) => setState(() => _received = bytes),
@@ -762,8 +764,7 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (widget.sheet)
-                Align(
-                  alignment: Alignment.centerLeft,
+                Center(
                   child: Container(
                     width: 38,
                     height: 4,
