@@ -200,10 +200,8 @@ kind of device (Windows, Mac, Linux, Android or iPhone, from your
 browser's name), and sets one cookie, sk_access, which says only which
 code unlocked this browser (signed, for a year). A personal code sent to
 you by email is kept with your email address, to send you the same one
-again. The test checkout at getsidekick.app/buy takes no payment and no
-card details: only the email you type, kept with the code it sends you. To
-stop guessing, a scrambled code of your IP address is kept for 15 minutes
-after a wrong code.
+again. To stop guessing, a scrambled code of your IP address is kept for
+15 minutes after a wrong code.
 
 Apart from those two cookies, the website uses no cookies and no third-party
 analytics. It remembers your light or
