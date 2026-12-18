@@ -10,6 +10,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../core/server.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// Windows and Mac: closing the window keeps Sidekick running in the tray
 /// (the menu bar on a Mac), still able to receive. A request that arrives
@@ -136,9 +137,9 @@ class DesktopWindow with WindowListener, TrayListener {
       await trayManager.setContextMenu(
         Menu(
           items: [
-            MenuItem(key: 'open', label: 'Open Sidekick'),
+            MenuItem(key: 'open', label: tr('Open Sidekick')),
             MenuItem.separator(),
-            MenuItem(key: 'quit', label: 'Quit Sidekick'),
+            MenuItem(key: 'quit', label: tr('Quit Sidekick')),
           ],
         ),
       );

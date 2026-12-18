@@ -50,6 +50,9 @@ jobs:
       # Every screen at phone, tablet and computer sizes, big text too: fails
       # on anything that overflows.
       - run: flutter test tool/sizes_test.dart
+      # The same in German, whose long words find what English fits
+      # (the app speaks the system's language: assets/l10n).
+      - run: flutter test tool/sizes_test.dart --dart-define=SIDEKICK_LANG=de
       # Renders of the real screens, kept on a hidden ref so they can be put
       # next to the design without a device: git fetch origin refs/ci/app-screens.
       - name: Render the screens

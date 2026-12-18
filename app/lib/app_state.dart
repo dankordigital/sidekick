@@ -40,19 +40,20 @@ import 'platform/secret_store.dart';
 import 'platform/sound.dart';
 import 'platform/updater.dart';
 import 'core/host.dart';
+import 'core/i18n.dart';
 
 part 'demo/demo_state.dart';
 
 /// The color themes in Settings → Theme: name and seed color.
-const themeColors = <String, (String, Color)>{
-  'purple': ('Sidekick purple', Color(0xFF6750A4)),
-  'blue': ('Ocean', Color(0xFF1B6EF3)),
-  'teal': ('Teal', Color(0xFF00897B)),
-  'green': ('Forest', Color(0xFF2E7D32)),
-  'orange': ('Sunset', Color(0xFFF57C00)),
-  'red': ('Cherry', Color(0xFFD32F2F)),
-  'pink': ('Blossom', Color(0xFFD81B60)),
-  'mono': ('Monochrome', Color(0xFF757575)),
+Map<String, (String, Color)> get themeColors => <String, (String, Color)>{
+  'purple': (tr('Sidekick purple'), Color(0xFF6750A4)),
+  'blue': (tr('Ocean'), Color(0xFF1B6EF3)),
+  'teal': (tr('Teal'), Color(0xFF00897B)),
+  'green': (tr('Forest'), Color(0xFF2E7D32)),
+  'orange': (tr('Sunset'), Color(0xFFF57C00)),
+  'red': (tr('Cherry'), Color(0xFFD32F2F)),
+  'pink': (tr('Blossom'), Color(0xFFD81B60)),
+  'mono': (tr('Monochrome'), Color(0xFF757575)),
 };
 
 enum TransferState { running, done, failed }
@@ -450,18 +451,18 @@ class AppState extends ChangeNotifier {
   Future<void> checkForUpdates({bool byHand = false}) async {
     if (_updating || appVersion.isEmpty) return;
     if (byHand) {
-      updateStatus = 'Checking…';
+      updateStatus = tr('Checking…');
       notifyListeners();
     }
     final latest = await Updater.latest();
     if (latest == null) {
-      if (byHand) updateStatus = "Couldn't check for updates. Try again later.";
+      if (byHand) updateStatus = tr('Couldn\'t check for updates. Try again later.');
       notifyListeners();
       return;
     }
     if (!latest.isNewerThan(appVersion)) {
       update = null;
-      updateStatus = byHand ? 'Sidekick $appVersion is the newest' : '';
+      updateStatus = byHand ? tr('Sidekick {version} is the newest', {'version': appVersion}) : '';
       notifyListeners();
       return;
     }
@@ -471,17 +472,17 @@ class AppState extends ChangeNotifier {
     final file = latest.fileFor(target);
     if (file == null || (!autoUpdate && !byHand)) {
       updateStatus = Host.isIOS
-          ? 'Sidekick $v is out: AltStore updates it'
+          ? tr('Sidekick {version} is out: AltStore updates it', {'version': v})
           : file == null
-          ? 'Sidekick $v is out: get it at getsidekick.app'
-          : 'Sidekick $v is out';
+          ? tr('Sidekick {version} is out: get it at getsidekick.app', {'version': v})
+          : tr('Sidekick {version} is out', {'version': v});
       notifyListeners();
       return;
     }
     _updating = true;
     try {
       var shown = -1;
-      updateStatus = 'Downloading Sidekick $v…';
+      updateStatus = tr('Downloading Sidekick {version}…', {'version': v});
       notifyListeners();
       final downloaded = await Updater.download(
         latest.assets[file]!,
@@ -490,7 +491,7 @@ class AppState extends ChangeNotifier {
           final pct = (f * 100).floor();
           if (pct == shown) return;
           shown = pct;
-          updateStatus = 'Downloading Sidekick $v… $pct%';
+          updateStatus = tr('Downloading Sidekick {version}… {pct}%', {'version': v, 'pct': pct});
           notifyListeners();
         },
       );
@@ -498,15 +499,17 @@ class AppState extends ChangeNotifier {
       // Android's installer needs Sidekick on screen to ask.
       while (_busyForUpdate ||
           (Host.isAndroid && WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)) {
-        updateStatus = 'Sidekick $v will install when nothing is being sent';
+        updateStatus = tr('Sidekick {version} will install when nothing is being sent', {'version': v});
         notifyListeners();
         await Future<void>.delayed(const Duration(seconds: 20));
       }
-      updateStatus = Host.isAndroid ? 'Installing Sidekick $v: tap Update' : 'Installing Sidekick $v…';
+      updateStatus = Host.isAndroid
+          ? tr('Installing Sidekick {version}: tap Update', {'version': v})
+          : tr('Installing Sidekick {version}…', {'version': v});
       notifyListeners();
       await Updater.install(target, downloaded);
     } catch (_) {
-      updateStatus = "Couldn't update to Sidekick $v. It tries again later.";
+      updateStatus = tr('Couldn\'t update to Sidekick {version}. It tries again later.', {'version': v});
     } finally {
       _updating = false;
       notifyListeners();
@@ -591,9 +594,25 @@ class AppState extends ChangeNotifier {
     } on SidekickException catch (e) {
       if (e.status == 404) return _sendTextAsFile(d, text);
       _noteFailure(d, e);
-      _notices.add(_failed("Couldn't send the $what to ${d.name}", d, e));
+      _notices.add(
+        _failed(
+          (what == 'link'
+              ? tr('Couldn\'t send the link to {name}', {'name': d.name})
+              : tr('Couldn\'t send the text to {name}', {'name': d.name})),
+          d,
+          e,
+        ),
+      );
     } catch (e) {
-      _notices.add(_failed("Couldn't send the $what to ${d.name}", d, e));
+      _notices.add(
+        _failed(
+          (what == 'link'
+              ? tr('Couldn\'t send the link to {name}', {'name': d.name})
+              : tr('Couldn\'t send the text to {name}', {'name': d.name})),
+          d,
+          e,
+        ),
+      );
     }
   }
 
@@ -609,13 +628,13 @@ class AppState extends ChangeNotifier {
   Future<bool> ping(PairedDevice d) async {
     try {
       await (await _clientForTransfer(d, 0)).ping();
-      _notices.add(Notice('Pinging ${d.name}', info: true));
+      _notices.add(Notice(tr('Pinging {name}', {'name': d.name}), info: true));
     } on SidekickException catch (e) {
       if (e.status == 409) return false;
       _noteFailure(d, e);
-      _notices.add(_failed("Couldn't ping ${d.name}", d, e));
+      _notices.add(_failed(tr('Couldn\'t ping {name}', {'name': d.name}), d, e));
     } catch (e) {
-      _notices.add(_failed("Couldn't ping ${d.name}", d, e));
+      _notices.add(_failed(tr('Couldn\'t ping {name}', {'name': d.name}), d, e));
     }
     return true;
   }
@@ -765,7 +784,9 @@ class AppState extends ChangeNotifier {
     if (_glassCrashed) {
       _notices.add(
         Notice(
-          'Sidekick closed unexpectedly with Liquid Glass on, so it\'s off for now. Turn it on again in Settings → Theme.',
+          tr(
+            'Sidekick closed unexpectedly with Liquid Glass on, so it\'s off for now. Turn it on again in Settings → Theme.',
+          ),
           info: true,
         ),
       );
@@ -784,7 +805,7 @@ class AppState extends ChangeNotifier {
 
   static String _defaultName() {
     final host = Platform.localHostname;
-    if (host.isEmpty || host == 'localhost') return 'My ${currentPlatform.name}';
+    if (host.isEmpty || host == 'localhost') return tr('My {name}', {'name': currentPlatform.name});
     return host.split('.').first;
   }
 
@@ -853,7 +874,7 @@ class AppState extends ChangeNotifier {
       // iOS needs a special Apple entitlement for multicast; the scan below
       // covers it. Elsewhere, say why devices may not show up.
       if (!Host.isIOS) {
-        networkError ??= "Couldn't search the network. Use Connect device → Wi-Fi, QR code or IP address.";
+        networkError ??= tr('Couldn\'t search the network. Use Connect device → Wi-Fi, QR code or IP address.');
       }
     }
     // Ask every address on the Wi-Fi too (4.0.2: every platform, not just
@@ -886,7 +907,9 @@ class AppState extends ChangeNotifier {
     }
 
     if (_droppedOldPairings) {
-      _notices.add(Notice('Sidekick now encrypts everything. Pair your devices again to keep using them.', info: true));
+      _notices.add(
+        Notice(tr('Sidekick now encrypts everything. Pair your devices again to keep using them.'), info: true),
+      );
     }
 
     addresses = await localAddresses();
@@ -1125,8 +1148,7 @@ class AppState extends ChangeNotifier {
       Notice.problem(runsOlderApp(d) ? _withUpdateHint(d, error) : error, title: title, device: d);
 
   String _withUpdateHint(PairedDevice d, Object error) => runsOlderApp(d)
-      ? '${describeError(error)}\n${d.name} runs an older Sidekick${appVersionOf(d) == null ? '' : ' (${appVersionOf(d)})'}: '
-            'update it to $appVersion.'
+      ? '${describeError(error)}\n${appVersionOf(d) == null ? tr('{name} runs an older Sidekick: update it to {version}.', {'name': d.name, 'version': appVersion}) : tr('{name} runs an older Sidekick ({old}): update it to {version}.', {'name': d.name, 'old': appVersionOf(d), 'version': appVersion})}'
       : describeError(error);
 
   /// Remembers a device whose certificate changed, so it shows "Pair again".
@@ -1208,11 +1230,11 @@ class AppState extends ChangeNotifier {
   /// when it isn't.
   String? connectionLabel(String id) {
     if (_finding.containsKey(id) && !isOnline(id)) return null;
-    if (_directConnecting.containsKey(id)) return 'Setting up direct Wi-Fi…';
-    if (viaDirectWifi(id) || (_onLan(id) && _directIdle.containsKey(id))) return 'Direct Wi-Fi';
-    if (_onLan(id)) return 'Same Wi-Fi';
-    if (viaBluetooth(id)) return 'Bluetooth';
-    if (viaDirectLinkOnly(id)) return 'Nearby · direct Wi-Fi';
+    if (_directConnecting.containsKey(id)) return tr('Setting up direct Wi-Fi…');
+    if (viaDirectWifi(id) || (_onLan(id) && _directIdle.containsKey(id))) return tr('Direct Wi-Fi');
+    if (_onLan(id)) return tr('Same Wi-Fi');
+    if (viaBluetooth(id)) return tr('Bluetooth');
+    if (viaDirectLinkOnly(id)) return tr('Nearby · direct Wi-Fi');
     return null;
   }
 
@@ -1320,7 +1342,9 @@ class AppState extends ChangeNotifier {
       }
     } catch (e) {
       await _releaseDirect(d, ble);
-      _notices.add(Notice.problem(e, title: "Couldn't set up a direct Wi-Fi link to ${d.name}", device: d));
+      _notices.add(
+        Notice.problem(e, title: tr('Couldn\'t set up a direct Wi-Fi link to {name}', {'name': d.name}), device: d),
+      );
       return false;
     }
     // Give both sides a moment to finish getting on the network.
@@ -1340,7 +1364,10 @@ class AppState extends ChangeNotifier {
     await _releaseDirect(d, ble);
     _notices.add(
       Notice(
-        "Joined ${d.name}'s direct Wi-Fi but couldn't reach it. Check that a firewall on ${d.name} lets Sidekick through.",
+        tr(
+          'Joined {name}\'s direct Wi-Fi but couldn\'t reach it. Check that a firewall on {name} lets Sidekick through.',
+          {'name': d.name},
+        ),
       ),
     );
     return false;
@@ -1574,7 +1601,9 @@ class AppState extends ChangeNotifier {
       try {
         await server.start(port: 0);
       } catch (e) {
-        networkError = "Sidekick couldn't start receiving (${describeError(e)}). Quit Sidekick and open it again.";
+        networkError = tr('Sidekick couldn\'t start receiving ({error}). Quit Sidekick and open it again.', {
+          'error': describeError(e),
+        });
       }
     }
   }
@@ -1742,7 +1771,7 @@ class AppState extends ChangeNotifier {
         await _joinByHand(network);
       }
     } on DirectLinkException catch (e) {
-      _notices.add(Notice.problem(e, title: "Couldn't join ${qr.name}'s Wi-Fi"));
+      _notices.add(Notice.problem(e, title: tr('Couldn\'t join {name}\'s Wi-Fi', {'name': qr.name})));
       return null;
     }
     for (var attempt = 0; attempt < 8; attempt++) {
@@ -2005,9 +2034,21 @@ class AppState extends ChangeNotifier {
         // with Copy code, and as a notification.
         final found = code ?? verificationCode('$title $text');
         if (found == null) break;
-        final where = app.isEmpty ? from.name : '$app on ${from.name}';
-        _record(HistoryItem.text(device: from.id, fromMe: false, text: 'Verification code from $where: $found'));
-        unawaited(DesktopNotify.show(title: 'Code $found', subtitle: where, body: 'Open Sidekick to copy it'));
+        final where = app.isEmpty ? from.name : tr('{app} on {device}', {'app': app, 'device': from.name});
+        _record(
+          HistoryItem.text(
+            device: from.id,
+            fromMe: false,
+            text: tr('Verification code from {where}: {code}', {'where': where, 'code': found}),
+          ),
+        );
+        unawaited(
+          DesktopNotify.show(
+            title: tr('Code {code}', {'code': found}),
+            subtitle: where,
+            body: tr('Open Sidekick to copy it'),
+          ),
+        );
         notifyListeners();
       case Pinged(:final from):
         // One at a time (the server refuses more, but two can cross).
@@ -2046,13 +2087,13 @@ class AppState extends ChangeNotifier {
         _offers.add(offer);
       case Paired(:final device):
         _addPaired(device);
-        _notices.add(Notice('Paired with ${device.name}'));
+        _notices.add(Notice(tr('Paired with {name}', {'name': device.name})));
       case Unpaired(:final peerId):
         final name = _paired.remove(peerId)?.name;
         history.forget(peerId);
         _savePaired();
         notifyListeners();
-        if (name != null) _notices.add(Notice('$name unpaired from this device', info: true));
+        if (name != null) _notices.add(Notice(tr('{name} unpaired from this device', {'name': name}), info: true));
       case FileReceived(
         :final from,
         :final file,
@@ -2075,22 +2116,38 @@ class AppState extends ChangeNotifier {
           HistoryItem.file(device: from.id, fromMe: false, name: p.basename(file.path), size: size, path: file.path),
         );
         if (screenshot) {
-          _notices.add(Notice('Screenshot from ${from.name}', revealPath: file.path));
-          unawaited(DesktopNotify.show(title: 'Screenshot from ${from.name}', body: p.basename(file.path)));
+          _notices.add(Notice(tr('Screenshot from {name}', {'name': from.name}), revealPath: file.path));
+          unawaited(
+            DesktopNotify.show(title: tr('Screenshot from {name}', {'name': from.name}), body: p.basename(file.path)),
+          );
           // Photos and videos sent to a phone go straight to Photos / the gallery.
         } else if (toReceiveFolder && _forGallery(file)) {
-          unawaited(_toGallery(transfer, file, 'Received ${p.basename(file.path)} from ${from.name}'));
+          unawaited(
+            _toGallery(
+              transfer,
+              file,
+              tr('Received {file} from {name}', {'file': p.basename(file.path), 'name': from.name}),
+            ),
+          );
         } else {
-          _notices.add(Notice('Received ${p.basename(file.path)} from ${from.name}', revealPath: file.path));
+          _notices.add(
+            Notice(
+              tr('Received {file} from {name}', {'file': p.basename(file.path), 'name': from.name}),
+              revealPath: file.path,
+            ),
+          );
         }
       case InputBlocked(:final peer):
         final where = Host.isMacOS
-            ? 'Allow Sidekick in Settings → Accessibility (if it\'s already on there, remove it and add it again).'
-            : 'Allow remote control in Settings.';
+            ? tr('Allow Sidekick in Settings → Accessibility (if it\'s already on there, remove it and add it again).')
+            : tr('Allow remote control in Settings.');
         _notices.add(
           Notice.problem(
-            "${peer.name} tried to control this device, but that isn't allowed here yet. $where",
-            title: 'Remote control is off',
+            tr('{name} tried to control this device, but that isn\'t allowed here yet. {where}', {
+              'name': peer.name,
+              'where': where,
+            }),
+            title: tr('Remote control is off'),
           ),
         );
       case RemoteSessionChanged(:final peer, :final active):
@@ -2119,10 +2176,19 @@ class AppState extends ChangeNotifier {
         ..inGallery = true
         ..galleryUri = uri;
       notifyListeners();
-      _notices.add(Notice('$what. It\'s in ${Gallery.name}.', inGallery: true, galleryUri: uri));
+      _notices.add(
+        Notice(tr('{what}. It\'s in {name}.', {'what': what, 'name': Gallery.name}), inGallery: true, galleryUri: uri),
+      );
     } else {
       _notices.add(
-        Notice('$what. It couldn\'t go to ${Gallery.name} ($why), so it\'s in the Sidekick folder.', info: true),
+        Notice(
+          tr('{what}. It couldn\'t go to {name} ({why}), so it\'s in the Sidekick folder.', {
+            'what': what,
+            'name': Gallery.name,
+            'why': why,
+          }),
+          info: true,
+        ),
       );
     }
   }
@@ -2182,9 +2248,9 @@ class AppState extends ChangeNotifier {
     }
     final total = sizes.fold(0, (a, b) => a + b);
     final names = [for (final f in localFiles) p.basename(f.path)];
-    final what = localFiles.length == 1 ? names.first : '${localFiles.length} files';
+    final what = localFiles.length == 1 ? names.first : trn(localFiles.length, '{n} file', '{n} files');
     if (remoteDir != null) {
-      _notices.add(Notice('Sending $what to ${d.name}…', info: true));
+      _notices.add(Notice(tr('Sending {what} to {name}…', {'what': what, 'name': d.name}), info: true));
     }
     final send = OutgoingSend(device: d, names: names, total: total, sizes: sizes);
     if (remoteDir == null) _sends.add(send);
@@ -2204,7 +2270,7 @@ class AppState extends ChangeNotifier {
         send._cancelOffer = () => client.cancelOffer(offerId);
         final reply = await client.offerFiles(offerId, [for (var i = 0; i < names.length; i++) (names[i], sizes[i])]);
         if (send.cancelled || reply.answer == 'cancelled') {
-          send._set(SendPhase.failed, error: 'Cancelled');
+          send._set(SendPhase.failed, error: tr('Cancelled'));
           return;
         }
         if (!reply.accepted) {
@@ -2214,8 +2280,10 @@ class AppState extends ChangeNotifier {
           if (send.watchers == 0) {
             _notices.add(
               Notice.problem(
-                declined ? '${d.name} declined $what.' : 'No answer from ${d.name}. Nothing was sent.',
-                title: declined ? '${d.name} declined' : 'No answer',
+                declined
+                    ? tr('{name} declined {what}.', {'name': d.name, 'what': what})
+                    : tr('No answer from {name}. Nothing was sent.', {'name': d.name}),
+                title: declined ? tr('{name} declined', {'name': d.name}) : tr('No answer'),
                 device: d,
               ),
             );
@@ -2229,7 +2297,7 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       _noteFailure(d, e);
       send._set(SendPhase.failed, error: _withUpdateHint(d, e));
-      if (send.watchers == 0) _notices.add(_failed("Couldn't send to ${d.name}", d, e));
+      if (send.watchers == 0) _notices.add(_failed(tr('Couldn\'t send to {name}', {'name': d.name}), d, e));
       return;
     }
 
@@ -2291,7 +2359,7 @@ class AppState extends ChangeNotifier {
         if (e is SidekickException && e.status == 410) {
           t
             ..state = TransferState.failed
-            ..error = 'Stopped on ${d.name}';
+            ..error = tr('Stopped on {name}', {'name': d.name});
           stoppedThere = true;
           notifyListeners();
           break;
@@ -2309,10 +2377,21 @@ class AppState extends ChangeNotifier {
     if (send.cancelled) {
       // Tell the other device, so it stops waiting for the rest.
       unawaited(send._cancelOffer?.call().catchError((_) {}));
-      send._set(SendPhase.failed, error: sent == 0 ? 'Cancelled' : 'Cancelled after $sent of ${localFiles.length}');
+      send._set(
+        SendPhase.failed,
+        error: sent == 0
+            ? tr('Cancelled')
+            : tr('Cancelled after {sent} of {count}', {'sent': sent, 'count': localFiles.length}),
+      );
       _notices.add(
         Notice(
-          sent == 0 ? 'Stopped sending to ${d.name}' : 'Stopped: sent $sent of ${localFiles.length} files to ${d.name}',
+          sent == 0
+              ? tr('Stopped sending to {name}', {'name': d.name})
+              : tr('Stopped: sent {sent} of {count} files to {name}', {
+                  'sent': sent,
+                  'count': localFiles.length,
+                  'name': d.name,
+                }),
           info: true,
         ),
       );
@@ -2322,13 +2401,23 @@ class AppState extends ChangeNotifier {
       if (sound) unawaited(playDeclineSound());
       send._set(
         SendPhase.failed,
-        error: sent == 0 ? 'Stopped on ${d.name}' : 'Stopped on ${d.name} after $sent of ${localFiles.length}',
+        error: sent == 0
+            ? tr('Stopped on {name}', {'name': d.name})
+            : tr('Stopped on {name} after {sent} of {count}', {
+                'name': d.name,
+                'sent': sent,
+                'count': localFiles.length,
+              }),
       );
       _notices.add(
         Notice(
           sent == 0
-              ? '${d.name} stopped the transfer'
-              : '${d.name} stopped the transfer: $sent of ${localFiles.length} files arrived',
+              ? tr('{name} stopped the transfer', {'name': d.name})
+              : tr('{name} stopped the transfer: {sent} of {count} files arrived', {
+                  'name': d.name,
+                  'sent': sent,
+                  'count': localFiles.length,
+                }),
           info: true,
         ),
       );
@@ -2338,7 +2427,12 @@ class AppState extends ChangeNotifier {
       send._set(SendPhase.done);
     } else {
       final why = _withUpdateHint(d, failure);
-      send._set(SendPhase.failed, error: sent == 0 ? why : 'Sent $sent of ${localFiles.length}. $why');
+      send._set(
+        SendPhase.failed,
+        error: sent == 0
+            ? why
+            : tr('Sent {sent} of {count}. {why}', {'sent': sent, 'count': localFiles.length, 'why': why}),
+      );
     }
     // Say how it went where the user is, not only in the Files tab.
     if (failure == null) {
@@ -2346,7 +2440,13 @@ class AppState extends ChangeNotifier {
     } else if (send.watchers == 0) {
       _notices.add(
         _failed(
-          sent == 0 ? "Couldn't send to ${d.name}" : 'Sent only $sent of ${localFiles.length} files to ${d.name}',
+          sent == 0
+              ? tr('Couldn\'t send to {name}', {'name': d.name})
+              : tr('Sent only {sent} of {count} files to {name}', {
+                  'sent': sent,
+                  'count': localFiles.length,
+                  'name': d.name,
+                }),
           d,
           failure,
         ),
@@ -2383,9 +2483,9 @@ class AppState extends ChangeNotifier {
         ..localPath = file.path;
       notifyListeners();
       if (_forGallery(file)) {
-        await _toGallery(t, file, 'Saved ${entry.name}');
+        await _toGallery(t, file, tr('Saved {name}', {'name': entry.name}));
       } else {
-        _notices.add(Notice('Saved ${entry.name}', revealPath: file.path));
+        _notices.add(Notice(tr('Saved {name}', {'name': entry.name}), revealPath: file.path));
       }
       return file;
     } catch (e) {
@@ -2466,7 +2566,10 @@ class AppState extends ChangeNotifier {
     if (value && !await PhoneRelay.notificationAccess()) {
       await PhoneRelay.openNotificationAccess();
       _notices.add(
-        Notice.problem('Allow Sidekick in Notification access, then come back.', title: 'Sidekick needs permission'),
+        Notice.problem(
+          tr('Allow Sidekick in Notification access, then come back.'),
+          title: tr('Sidekick needs permission'),
+        ),
       );
     }
     relayNotifications = value;
@@ -2478,8 +2581,8 @@ class AppState extends ChangeNotifier {
     if (value && !await PhoneRelay.watchScreenshots(true)) {
       _notices.add(
         Notice.problem(
-          'Sidekick needs access to your photos to see new screenshots.',
-          title: 'Sidekick needs permission',
+          tr('Sidekick needs access to your photos to see new screenshots.'),
+          title: tr('Sidekick needs permission'),
         ),
       );
       return;
@@ -2608,7 +2711,7 @@ class AppState extends ChangeNotifier {
 bool get canRevealFiles => true;
 
 /// What the "open" button says.
-String get revealLabel => Host.isIOS || Host.isAndroid ? 'Show in Files' : 'Show in folder';
+String get revealLabel => Host.isIOS || Host.isAndroid ? tr('Show in Files') : tr('Show in folder');
 
 /// The website's preview (a browser can't open Finder or Files) says where
 /// it would have opened instead.

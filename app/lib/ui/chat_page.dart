@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../core/history.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/text_message.dart';
 import 'app_theme.dart';
@@ -94,7 +95,7 @@ class _ChatPageState extends State<ChatPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KTitle(
-              'Chat',
+              tr('Chat'),
               action: d == null
                   ? null
                   : Row(
@@ -102,14 +103,14 @@ class _ChatPageState extends State<ChatPage> {
                       children: [
                         _RoundButton(
                           icon: _searching ? 'close' : 'search',
-                          label: _searching ? 'Close search' : 'Search',
+                          label: _searching ? tr('Close search') : tr('Search'),
                           onTap: () => setState(() {
                             _searching = !_searching;
                             if (!_searching) _query.clear();
                           }),
                         ),
                         const SizedBox(width: 10),
-                        _RoundButton(icon: 'more', label: 'More', onTap: () => _more(context, d)),
+                        _RoundButton(icon: 'more', label: tr('More'), onTap: () => _more(context, d)),
                       ],
                     ),
             ),
@@ -123,8 +124,8 @@ class _ChatPageState extends State<ChatPage> {
                         controller: _query,
                         autofocus: true,
                         onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                          hintText: 'Search this chat',
+                        decoration: InputDecoration(
+                          hintText: tr('Search this chat'),
                           prefixIcon: Padding(padding: EdgeInsets.all(14), child: LucideIcon('search', size: 18)),
                         ),
                       ),
@@ -163,8 +164,10 @@ class _ChatPageState extends State<ChatPage> {
           padding: const EdgeInsets.all(24),
           child: Text(
             _filter == _Filter.all
-                ? 'Nothing shared with ${d.name} yet. Send a file, a photo, a link or a note from the bar below.'
-                : 'Nothing here yet.',
+                ? tr('Nothing shared with {name} yet. Send a file, a photo, a link or a note from the bar below.', {
+                    'name': d.name,
+                  })
+                : tr('Nothing here yet.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
@@ -212,10 +215,31 @@ class _ChatPageState extends State<ChatPage> {
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(t.year, t.month, t.day);
     final ago = today.difference(day).inDays;
-    if (ago == 0) return 'Today';
-    if (ago == 1) return 'Yesterday';
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (ago == 0) return tr('Today');
+    if (ago == 1) return tr('Yesterday');
+    final days = [
+      tr('Monday'),
+      tr('Tuesday'),
+      tr('Wednesday'),
+      tr('Thursday'),
+      tr('Friday'),
+      tr('Saturday'),
+      tr('Sunday'),
+    ];
+    final months = [
+      tr('Jan'),
+      tr('Feb'),
+      tr('Mar'),
+      tr('Apr'),
+      tr('May'),
+      tr('Jun'),
+      tr('Jul'),
+      tr('Aug'),
+      tr('Sep'),
+      tr('Oct'),
+      tr('Nov'),
+      tr('Dec'),
+    ];
     if (ago < 7) return days[t.weekday - 1];
     return '${t.day} ${months[t.month - 1]}${t.year == now.year ? '' : ' ${t.year}'}';
   }
@@ -227,9 +251,9 @@ class _ChatPageState extends State<ChatPage> {
       context,
       title: d.name,
       options: [
-        ('Browse files', Icons.folder_open_rounded, online ? () => showFilesOf(context, state, d) : null),
+        (tr('Browse files'), Icons.folder_open_rounded, online ? () => showFilesOf(context, state, d) : null),
         (
-          'Ping',
+          tr('Ping'),
           Icons.notifications_active_outlined,
           online
               ? () async {
@@ -238,9 +262,9 @@ class _ChatPageState extends State<ChatPage> {
                 }
               : null,
         ),
-        ('Clear this chat', Icons.delete_outline_rounded, () => setState(() => state.history.forget(d.id))),
+        (tr('Clear this chat'), Icons.delete_outline_rounded, () => setState(() => state.history.forget(d.id))),
       ],
-      footnote: 'Clearing only removes the list here. Files you got stay where they are.',
+      footnote: tr('Clearing only removes the list here. Files you got stay where they are.'),
     );
   }
 
@@ -253,7 +277,7 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   Future<void> _sendFiles(PairedDevice d) async {
-    final files = await pickFilesToSend(context, title: 'Send to ${d.name}');
+    final files = await pickFilesToSend(context, title: tr('Send to {name}', {'name': d.name}));
     if (files.isNotEmpty) await state.sendFiles(d, files);
   }
 }
@@ -271,7 +295,7 @@ class _DevicePicker extends StatelessWidget {
     final how = state.connectionLabel(device.id);
     return Semantics(
       button: true,
-      label: 'Showing ${device.name}. Pick another device',
+      label: tr('Showing {name}. Pick another device', {'name': device.name}),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: state.paired.length < 2 ? null : () => _pick(context),
@@ -292,7 +316,7 @@ class _DevicePicker extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      how == null ? 'Not reachable' : '$how · encrypted',
+                      how == null ? tr('Not reachable') : tr('{how} · encrypted', {'how': how}),
                       style: TextStyle(fontSize: 13, color: how == null ? scheme.onSurfaceVariant : sidekickOk),
                     ),
                   ],
@@ -319,7 +343,7 @@ class _DevicePicker extends StatelessWidget {
               ListTile(
                 leading: _DeviceBadge(platform: d.platform, size: 40),
                 title: Text(d.name),
-                subtitle: Text(state.connectionLabel(d.id) ?? 'Not reachable'),
+                subtitle: Text(state.connectionLabel(d.id) ?? tr('Not reachable')),
                 selected: d.id == device.id,
                 onTap: () => Navigator.pop(context, d.id),
               ),
@@ -363,11 +387,11 @@ class _Chips extends StatelessWidget {
       child: Row(
         children: [
           for (final (f, label) in [
-            (_Filter.all, 'All'),
-            (_Filter.files, 'Files'),
-            (_Filter.photos, 'Photos'),
-            (_Filter.links, 'Links'),
-            (_Filter.notes, 'Notes'),
+            (_Filter.all, tr('All')),
+            (_Filter.files, tr('Files')),
+            (_Filter.photos, tr('Photos')),
+            (_Filter.links, tr('Links')),
+            (_Filter.notes, tr('Notes')),
           ])
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -449,13 +473,13 @@ class _ItemCardState extends State<_ItemCard> {
     final column = Column(
       crossAxisAlignment: me ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Semantics(hint: 'Hold for more actions', child: card),
+        Semantics(hint: tr('Hold for more actions'), child: card),
         const SizedBox(height: 6),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              me ? when : 'From ${widget.device.name} · $when',
+              me ? when : tr('From {name} · {when}', {'name': widget.device.name, 'when': when}),
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             // Sent and delivered (only delivered things are listed): two
@@ -463,7 +487,7 @@ class _ItemCardState extends State<_ItemCard> {
             if (me) ...[
               const SizedBox(width: 5),
               Semantics(
-                label: 'Delivered',
+                label: tr('Delivered'),
                 child: const Icon(Icons.done_all_rounded, size: 16, color: K.ok),
               ),
             ],
@@ -496,7 +520,7 @@ class _ItemCardState extends State<_ItemCard> {
             const SizedBox(height: 10),
             _Pill(
               icon: Icons.copy_rounded,
-              label: 'Copy code',
+              label: tr('Copy code'),
               white: true,
               onTap: () {
                 // Copied quietly: no pop-up (the owner's call).
@@ -516,7 +540,7 @@ class _ItemCardState extends State<_ItemCard> {
           const SizedBox(height: 10),
           if (link != null)
             _Pill(
-              label: 'Open link',
+              label: tr('Open link'),
               dark: item.fromMe,
               onTap: () => launchUrl(link, mode: LaunchMode.externalApplication),
             ),
@@ -546,14 +570,14 @@ class _ItemCardState extends State<_ItemCard> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(item.fromMe ? 'Sent' : 'Received', style: small?.copyWith(fontSize: 13)),
+          Text(item.fromMe ? tr('Sent') : tr('Received'), style: small?.copyWith(fontSize: 13)),
           if (path != null) ...[
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                _Pill(label: 'Open', dark: item.fromMe, onTap: () => _openFile(path)),
+                _Pill(label: tr('Open'), dark: item.fromMe, onTap: () => _openFile(path)),
                 _Pill(label: revealLabel, dark: item.fromMe, onTap: () => revealInFolder(path)),
               ],
             ),
@@ -584,13 +608,13 @@ class _ItemCardState extends State<_ItemCard> {
       _ => i.path == null ? null : () => _openFile(i.path!),
     };
     final options = <(String, IconData, VoidCallback?)>[
-      ('Open', Icons.open_in_new_rounded, open),
-      ('Copy', Icons.copy_rounded, () => Clipboard.setData(ClipboardData(text: copyText))),
+      (tr('Open'), Icons.open_in_new_rounded, open),
+      (tr('Copy'), Icons.copy_rounded, () => Clipboard.setData(ClipboardData(text: copyText))),
       if (i.kind != HistoryKind.note && i.kind != HistoryKind.link)
         (revealLabel, Icons.folder_open_rounded, i.path == null ? null : () => revealInFolder(i.path!)),
       if (i.kind == HistoryKind.note || i.kind == HistoryKind.link)
-        ('Send again', Icons.refresh_rounded, () => widget.state.sendText(widget.device, i.text ?? '')),
-      ('Remove from this list', Icons.delete_outline_rounded, () => widget.state.removeFromHistory(i)),
+        (tr('Send again'), Icons.refresh_rounded, () => widget.state.sendText(widget.device, i.text ?? '')),
+      (tr('Remove from this list'), Icons.delete_outline_rounded, () => widget.state.removeFromHistory(i)),
     ];
     final scheme = Theme.of(context).colorScheme;
     Widget sheet(BuildContext context) => SafeArea(
@@ -611,7 +635,7 @@ class _ItemCardState extends State<_ItemCard> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: tr('Close'),
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded),
                   style: IconButton.styleFrom(backgroundColor: scheme.surfaceContainerHigh),
@@ -640,7 +664,7 @@ class _ItemCardState extends State<_ItemCard> {
                 ),
               ),
             Text(
-              'Removing only changes this list. It never deletes the file.',
+              tr('Removing only changes this list. It never deletes the file.'),
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
           ],
@@ -758,7 +782,7 @@ class _MessageBarState extends State<_MessageBar> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Send files',
+            tooltip: tr('Send files'),
             onPressed: widget.onSendFiles,
             icon: const Icon(Icons.add_rounded),
             style: IconButton.styleFrom(
@@ -775,8 +799,8 @@ class _MessageBarState extends State<_MessageBar> {
               maxLines: 4,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => widget.onSendText(),
-              decoration: const InputDecoration(
-                hintText: 'Write a note or paste a link',
+              decoration: InputDecoration(
+                hintText: tr('Write a note or paste a link'),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -798,7 +822,7 @@ class _MessageBarState extends State<_MessageBar> {
                 onTap: typing ? widget.onSendText : widget.onSendFiles,
                 child: Semantics(
                   button: true,
-                  label: typing ? 'Send' : 'Send files',
+                  label: typing ? tr('Send') : tr('Send files'),
                   excludeSemantics: true,
                   child: SizedBox(
                     height: 46,
@@ -820,7 +844,7 @@ class _MessageBarState extends State<_MessageBar> {
                           if (!typing) ...[
                             const SizedBox(width: 8),
                             Text(
-                              'Send files',
+                              tr('Send files'),
                               style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w600),
                             ),
                           ],
@@ -847,16 +871,16 @@ class _NoDevices extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Nothing to show yet', style: Theme.of(context).textTheme.titleLarge),
+        Text(tr('Nothing to show yet'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(
-          'Pair a device first. Everything you share with it shows up here.',
+          tr('Pair a device first. Everything you share with it shows up here.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         if (onGoToDevices != null) ...[
           const SizedBox(height: 16),
-          FilledButton(onPressed: onGoToDevices, child: const Text('Connect a device')),
+          FilledButton(onPressed: onGoToDevices, child: Text(tr('Connect a device'))),
         ],
       ],
     ),

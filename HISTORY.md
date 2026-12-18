@@ -7,12 +7,22 @@ detailed developer notes; every release is in `VERSIONS.md`) and
 
 ## Next up (18 December 2026)
 
-- **Languages:** translate the app into every language (the owner's plan for
-  the next session). Start with how strings live today (they're hard-coded
-  English in the widgets), Flutter's `gen-l10n` with ARB files, and which
-  languages first; keep the website separate.
 - Still waiting on the owner: whether OVH offers SFTP for the website's
   automatic upload (see the site repo's HISTORY.md).
+
+## 18 December 2026
+
+- **Sidekick speaks the system's language** (21 languages with English;
+  see CLAUDE.md, Languages). Not gen-l10n/ARB: ~670 texts were rewritten
+  mechanically into `tr('English {x}', {…})` / `trn(n, …)` (an analyzer
+  codemod, then by hand: plurals, sentences glued from pieces, const lists
+  made getters), so the English stays readable in the code and a missing
+  translation falls back to it. Translations written by Claude for 20
+  languages (Polish with the most care); worth a native speaker's look
+  before ads in a language. Native notification/widget words, the OS
+  language lists, a German sizes run in CI. The session couldn't run
+  `flutter test` (a plugin hook blocks it here), so CI is the check.
+- The website does the same (notes in the private site repo).
 
 ## 8–16 December 2026
 

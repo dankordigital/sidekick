@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n.dart';
+import '../platform/language.dart';
 import 'app_theme.dart';
 import 'widgets.dart';
 
@@ -83,7 +85,7 @@ class _StartupSplashState extends State<StartupSplash> with SingleTickerProvider
                                 Text('Sidekick', style: text.headlineMedium?.copyWith(color: scheme.onSurface)),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Your devices, together',
+                                  tr('Your devices, together'),
                                   style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
                                 ),
                               ],
@@ -127,6 +129,9 @@ class LoadingApp extends StatelessWidget {
     return MaterialApp(
       title: 'Sidekick',
       debugShowCheckedModeBanner: false,
+      locale: Language.locale,
+      supportedLocales: Language.supportedLocales,
+      localizationsDelegates: Language.delegates,
       themeMode: themeMode,
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),

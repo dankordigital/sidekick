@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/text_message.dart';
 import 'kit.dart';
@@ -66,7 +67,7 @@ class SendPage extends StatelessWidget {
   }
 
   Future<void> _files(BuildContext context, {bool media = false}) async {
-    final files = await pickFiles(context, title: 'Choose what to send', media: media);
+    final files = await pickFiles(context, title: tr('Choose what to send'), media: media);
     _add([for (final f in files) Picked.file(f)]);
   }
 
@@ -79,7 +80,7 @@ class SendPage extends StatelessWidget {
     final text = await readClipboard(context);
     if (text == null) return;
     if (text.trim().isEmpty) {
-      if (context.mounted) showNotice('The clipboard is empty', icon: Icons.content_paste_off_rounded);
+      if (context.mounted) showNotice(tr('The clipboard is empty'), icon: Icons.content_paste_off_rounded);
       return;
     }
     unawaited(HapticFeedback.selectionClick());
@@ -101,10 +102,10 @@ class SendPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = Platform.isIOS || Platform.isAndroid;
     final tiles = [
-      _Tile('Files', 'file', () => _files(context)),
-      _Tile('Photos & videos', 'photo', () => _files(context, media: true)),
-      _Tile('Text or link', 'link', () => _text(context)),
-      _Tile('Paste', 'paste', () => _paste(context)),
+      _Tile(tr('Files'), 'file', () => _files(context)),
+      _Tile(tr('Photos & videos'), 'photo', () => _files(context, media: true)),
+      _Tile(tr('Text or link'), 'link', () => _text(context)),
+      _Tile(tr('Paste'), 'paste', () => _paste(context)),
     ];
     return ListenableBuilder(
       listenable: Listenable.merge([state, sendSelection]),
@@ -114,9 +115,9 @@ class SendPage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           children: [
-            const KTitle('Send'),
+            KTitle(tr('Send')),
             const SizedBox(height: 16),
-            const KSub('What would you like to send?'),
+            KSub(tr('What would you like to send?')),
             const SizedBox(height: 22),
             LayoutBuilder(
               builder: (context, box) {
@@ -139,21 +140,21 @@ class SendPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'No devices yet',
+                    Text(
+                      tr('No devices yet'),
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: K.text),
                     ),
                     const SizedBox(height: 6),
-                    const KSub('Connect a device first, then send to it here.'),
+                    KSub(tr('Connect a device first, then send to it here.')),
                     if (onGoToDevices != null) ...[
                       const SizedBox(height: 14),
-                      KPill('Go to Devices', style: KPillStyle.dark, onPressed: onGoToDevices),
+                      KPill(tr('Go to Devices'), style: KPillStyle.dark, onPressed: onGoToDevices),
                     ],
                   ],
                 ),
               )
             else ...[
-              const KLabel('Send to'),
+              KLabel(tr('Send to')),
               const SizedBox(height: 10),
               for (final d in devices)
                 Padding(
@@ -237,12 +238,12 @@ class _Selection extends StatelessWidget {
       child: KPanel(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
         child: items.isEmpty
-            ? const Column(
+            ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Nothing selected yet', style: TextStyle(fontSize: 16, color: K.text)),
+                  Text(tr('Nothing selected yet'), style: TextStyle(fontSize: 16, color: K.text)),
                   SizedBox(height: 14),
-                  KSub('Choose files, photos, or a link above.'),
+                  KSub(tr('Choose files, photos, or a link above.')),
                 ],
               )
             : Column(
@@ -251,7 +252,7 @@ class _Selection extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: KSub(_summary(items))),
-                      KPill('Clear', style: KPillStyle.outline, onPressed: () => sendSelection.value = const []),
+                      KPill(tr('Clear'), style: KPillStyle.outline, onPressed: () => sendSelection.value = const []),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -267,8 +268,8 @@ class _Selection extends StatelessWidget {
     final texts = items.length - files.length;
     final parts = [
       if (files.isNotEmpty)
-        '${files.length} ${files.length == 1 ? 'file' : 'files'} · ${formatBytes(files.fold(0, (a, i) => a + i.size))}',
-      if (texts > 0) '$texts ${texts == 1 ? 'note' : 'notes'}',
+        '${trn(files.length, '{n} file', '{n} files')} · ${formatBytes(files.fold(0, (a, i) => a + i.size))}',
+      if (texts > 0) trn(texts, '{n} note', '{n} notes'),
     ];
     return parts.join(' · ');
   }
@@ -299,14 +300,14 @@ class _PickedRow extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                item.file != null ? formatBytes(item.size) : (isOnlyLink(item.text!) ? 'Link' : 'Note'),
+                item.file != null ? formatBytes(item.size) : (isOnlyLink(item.text!) ? tr('Link') : tr('Note')),
                 style: const TextStyle(fontSize: 12.5, color: K.muted),
               ),
             ],
           ),
         ),
         IconButton(
-          tooltip: 'Remove',
+          tooltip: tr('Remove'),
           onPressed: () => sendSelection.value = [
             for (final i in sendSelection.value)
               if (!identical(i, item)) i,
@@ -339,14 +340,14 @@ class _Target extends StatelessWidget {
       color: online || seen != null ? K.platformColor(device.platform) : K.faint,
       name: device.name,
       status: online
-          ? '${how ?? 'Connected'} · ready'
+          ? tr('{how} · ready', {'how': how ?? tr('Connected')})
           : seen == null
-          ? 'Not reachable'
-          : 'Not reachable · seen ${formatAgo(seen)}',
+          ? tr('Not reachable')
+          : tr('Not reachable · seen {seen}', {'seen': formatAgo(seen)}),
       statusColor: online ? K.ok : K.faint,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       onTap: ready ? onSend : null,
-      action: KPill('Send', onPressed: ready ? onSend : null),
+      action: KPill(tr('Send'), onPressed: ready ? onSend : null),
     );
   }
 }

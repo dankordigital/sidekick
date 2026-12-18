@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../core/history.dart';
+import '../core/i18n.dart';
 import '../core/server.dart';
 import '../platform/sound.dart';
 import 'kit.dart';
@@ -122,7 +123,7 @@ class _SendingScreenState extends State<SendingScreen> {
                 Row(
                   children: [
                     IconButton(
-                      tooltip: hiding ? 'Hide' : 'Back',
+                      tooltip: hiding ? tr('Hide') : tr('Back'),
                       onPressed: hiding ? _leave : _action.$2,
                       icon: const Icon(Icons.chevron_left_rounded, size: 28),
                       style: IconButton.styleFrom(backgroundColor: K.btn, minimumSize: const Size(48, 48)),
@@ -148,7 +149,9 @@ class _SendingScreenState extends State<SendingScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            send.reconnecting ? 'Reconnecting…' : '${how ?? 'Connected'} · encrypted',
+                            send.reconnecting
+                                ? tr('Reconnecting…')
+                                : tr('{how} · encrypted', {'how': how ?? tr('Connected')}),
                             style: TextStyle(fontSize: 13, color: send.reconnecting ? K.amber : K.ok),
                           ),
                         ],
@@ -209,11 +212,11 @@ class _SendingScreenState extends State<SendingScreen> {
   AppState? get _state => widget.state;
 
   String get _title => switch (send.phase) {
-    SendPhase.connecting || SendPhase.waiting || SendPhase.sending => 'Sending',
-    SendPhase.done => 'Sent',
-    SendPhase.declined => 'Declined',
-    SendPhase.noAnswer => 'No answer',
-    SendPhase.failed => "Couldn't send",
+    SendPhase.connecting || SendPhase.waiting || SendPhase.sending => tr('Sending'),
+    SendPhase.done => tr('Sent'),
+    SendPhase.declined => tr('Declined'),
+    SendPhase.noAnswer => tr('No answer'),
+    SendPhase.failed => tr('Couldn\'t send'),
   };
 
   Color get _ringColor => switch (send.phase) {
@@ -227,20 +230,20 @@ class _SendingScreenState extends State<SendingScreen> {
   Widget _middle(double value) {
     final d = send.device;
     final (String big, String small) = switch (send.phase) {
-      SendPhase.connecting => ('…', 'Reaching ${d.name}'),
-      SendPhase.waiting => ('Waiting', 'Ask them to tap Accept'),
-      SendPhase.sending when send.reconnecting => ('${(value * 100).floor()}%', 'Reconnecting…'),
+      SendPhase.connecting => ('…', tr('Reaching {name}', {'name': d.name})),
+      SendPhase.waiting => (tr('Waiting'), tr('Ask them to tap Accept')),
+      SendPhase.sending when send.reconnecting => ('${(value * 100).floor()}%', tr('Reconnecting…')),
       SendPhase.sending => (
         '${(value * 100).floor()}%',
         switch (send.remaining) {
           final r? when r.inSeconds > 0 => _aboutLeft(r),
-          _ => 'Sending…',
+          _ => tr('Sending…'),
         },
       ),
-      SendPhase.done => ('✓', 'On ${d.name}'),
-      SendPhase.declined => ('✕', 'Nothing was sent'),
-      SendPhase.noAnswer => ('✕', 'Nobody accepted'),
-      SendPhase.failed => ('!', 'Something went wrong'),
+      SendPhase.done => ('✓', tr('On {name}', {'name': d.name})),
+      SendPhase.declined => ('✕', tr('Nothing was sent')),
+      SendPhase.noAnswer => ('✕', tr('Nobody accepted')),
+      SendPhase.failed => ('!', tr('Something went wrong')),
     };
     return Padding(
       key: ValueKey((send.phase, send.reconnecting, big.endsWith('%'))),
@@ -287,22 +290,22 @@ class _SendingScreenState extends State<SendingScreen> {
 
   /// "About 2 seconds left", "About 3 minutes left" (the design's words).
   static String _aboutLeft(Duration r) {
-    if (r.inSeconds < 60) return 'About ${r.inSeconds} ${r.inSeconds == 1 ? 'second' : 'seconds'} left';
+    if (r.inSeconds < 60) return trn(r.inSeconds, 'About {n} second left', 'About {n} seconds left');
     final m = (r.inSeconds / 60).ceil();
-    if (m < 60) return 'About $m ${m == 1 ? 'minute' : 'minutes'} left';
-    return 'About ${r.inHours} h ${r.inMinutes.remainder(60)} min left';
+    if (m < 60) return trn(m, 'About {n} minute left', 'About {n} minutes left');
+    return tr('About {hours} h {minutes} min left', {'hours': r.inHours, 'minutes': r.inMinutes.remainder(60)});
   }
 
   /// "30.5 of 47.7 MB · 12 MB/s", or what happened.
   String get _line => switch (send.phase) {
     SendPhase.sending => [
-      '${formatBytes(send.done)} of ${formatBytes(send.total)}',
+      tr('{done} of {total}', {'done': formatBytes(send.done), 'total': formatBytes(send.total)}),
       if (send.speed case final s? when !send.reconnecting) '${formatBytes(s.round())}/s',
     ].join(' · '),
-    SendPhase.failed => send.error ?? 'Something went wrong',
-    SendPhase.done => '${formatBytes(send.total)} sent',
-    SendPhase.declined => '${send.device.name} declined',
-    SendPhase.noAnswer => 'No answer in time',
+    SendPhase.failed => send.error ?? tr('Something went wrong'),
+    SendPhase.done => tr('{size} sent', {'size': formatBytes(send.total)}),
+    SendPhase.declined => tr('{name} declined', {'name': send.device.name}),
+    SendPhase.noAnswer => tr('No answer in time'),
     _ => formatBytes(send.total),
   };
 
@@ -318,9 +321,9 @@ class _SendingScreenState extends State<SendingScreen> {
     final finished = send.phase == SendPhase.done || (size > 0 ? done >= size : i < send.current);
     final fraction = size > 0 ? done / size : (finished ? 1.0 : 0.0);
     final detail = finished
-        ? '${formatBytes(size)} · sent ✓'
+        ? tr('{size} · sent ✓', {'size': formatBytes(size)})
         : done > 0
-        ? '${formatBytes(done)} of ${formatBytes(size)}'
+        ? tr('{done} of {total}', {'done': formatBytes(done), 'total': formatBytes(size)})
         : formatBytes(size);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -346,9 +349,9 @@ class _SendingScreenState extends State<SendingScreen> {
   }
 
   (String, VoidCallback) get _action => switch (send.phase) {
-    SendPhase.connecting || SendPhase.waiting => ('Cancel', _cancel),
-    SendPhase.sending => ('Stop', _cancel),
-    _ => ('Close', _leave),
+    SendPhase.connecting || SendPhase.waiting => (tr('Cancel'), _cancel),
+    SendPhase.sending => (tr('Stop'), _cancel),
+    _ => (tr('Close'), _leave),
   };
 }
 
@@ -385,7 +388,7 @@ Future<void> showIncomingOffer(BuildContext context, TransferOffer offer, {AppSt
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    barrierLabel: 'Incoming files',
+    barrierLabel: tr('Incoming files'),
     barrierColor: Colors.black54,
     transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 520),
     pageBuilder: (_, _, _) => _IncomingOffer(offer: offer, state: state, sounds: sounds, sheet: sheet),
@@ -512,17 +515,17 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
   @override
   Widget build(BuildContext context) {
     final files = offer.files;
-    final what = files.length == 1 ? files.first.name : '${files.length} files';
+    final what = files.length == 1 ? files.first.name : trn(files.length, '{n} file', '{n} files');
     final total = offer.totalBytes;
     final from = offer.from.name;
     final how = widget.state?.connectionLabel(offer.from.id);
     final reduce = MediaQuery.disableAnimationsOf(context);
     final phone = Platform.isIOS || Platform.isAndroid;
     final (title, titleColor) = switch (_stage) {
-      _Stage.asking => ('$from wants to send you $what', K.amber),
-      _Stage.receiving => ('Receiving from $from…', K.text),
-      _Stage.done => ('All here', K.ok),
-      _Stage.gone => (offer.stoppedHere ? 'Stopped' : '$from stopped sending', K.muted),
+      _Stage.asking => (tr('{from} wants to send you {what}', {'from': from, 'what': what}), K.amber),
+      _Stage.receiving => (tr('Receiving from {from}…', {'from': from}), K.text),
+      _Stage.done => (tr('All here'), K.ok),
+      _Stage.gone => (offer.stoppedHere ? tr('Stopped') : tr('{from} stopped sending', {'from': from}), K.muted),
     };
     final card = Column(
       mainAxisSize: MainAxisSize.min,
@@ -585,8 +588,8 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                           Text(
                             [
                               if (total > 0) formatBytes(total),
-                              how ?? 'encrypted',
-                              if (how != null) 'encrypted',
+                              how ?? tr('encrypted'),
+                              if (how != null) tr('encrypted'),
                             ].join(' · '),
                             style: TextStyle(
                               fontSize: 13,
@@ -645,7 +648,10 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
             ),
           ),
         if (files.length > 5)
-          Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: KSub('and ${files.length - 5} more')),
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 6),
+            child: KSub(tr('and {n} more', {'n': files.length - 5})),
+          ),
         const SizedBox(height: 10),
         AnimatedSize(
           duration: reduce ? Duration.zero : const Duration(milliseconds: 320),
@@ -657,8 +663,8 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
               children: [
                 KSub(
                   phone
-                      ? 'Photos and videos go straight to Photos. The rest goes to Files › Sidekick.'
-                      : 'They go to your Sidekick folder.',
+                      ? tr('Photos and videos go straight to Photos. The rest goes to Files › Sidekick.')
+                      : tr('They go to your Sidekick folder.'),
                 ),
                 if (widget.state != null) ...[
                   const SizedBox(height: 8),
@@ -666,7 +672,7 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                   Semantics(
                     checked: _always,
                     button: true,
-                    label: 'Always accept from $from',
+                    label: tr('Always accept from {from}', {'from': from}),
                     excludeSemantics: true,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
@@ -687,7 +693,7 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                             const SizedBox(width: 14),
                             Expanded(
                               child: Text(
-                                'Always accept from $from',
+                                tr('Always accept from {from}', {'from': from}),
                                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: K.text),
                               ),
                             ),
@@ -701,11 +707,11 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                 Row(
                   children: [
                     Expanded(
-                      child: KPill('Decline', style: KPillStyle.outline, onPressed: _decline),
+                      child: KPill(tr('Decline'), style: KPillStyle.outline, onPressed: _decline),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: KPill('Accept', style: KPillStyle.amber, onPressed: _accept),
+                      child: KPill(tr('Accept'), style: KPillStyle.amber, onPressed: _accept),
                     ),
                   ],
                 ),
@@ -729,18 +735,18 @@ class _IncomingOfferState extends State<_IncomingOffer> with SingleTickerProvide
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${formatBytes(_received)} of ${formatBytes(total)}',
+                  tr('{done} of {total}', {'done': formatBytes(_received), 'total': formatBytes(total)}),
                   style: const TextStyle(fontSize: 13, color: K.muted, fontFeatures: [FontFeature.tabularFigures()]),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
-                      child: KPill('Stop', style: KPillStyle.dark, onPressed: _stop),
+                      child: KPill(tr('Stop'), style: KPillStyle.dark, onPressed: _stop),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: KPill('Hide', style: KPillStyle.outline, onPressed: _leave),
+                      child: KPill(tr('Hide'), style: KPillStyle.outline, onPressed: _leave),
                     ),
                   ],
                 ),

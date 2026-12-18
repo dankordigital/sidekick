@@ -4,6 +4,10 @@
 //
 //   flutter test tool/sizes_test.dart
 //   flutter test tool/sizes_test.dart --dart-define=SIDEKICK_LOOK=nothing
+//   flutter test tool/sizes_test.dart --dart-define=SIDEKICK_LANG=de
+//
+// SIDEKICK_LANG renders the app in that language (assets/l10n/<code>.json):
+// German's long words find what English fits.
 //
 // Sizes: phones (360×740, 430×932), a tablet both ways (820×1180,
 // 1180×820), a small laptop (1280×800) and a big screen (1920×1080). A
@@ -11,6 +15,7 @@
 
 // This is a test in all but location.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -22,6 +27,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sidekick/app_state.dart';
 import 'package:sidekick/core/crypto.dart';
+import 'package:sidekick/core/i18n.dart';
 import 'package:sidekick/core/models.dart';
 import 'package:sidekick/core/server.dart';
 import 'package:sidekick/core/trust.dart';
@@ -59,12 +65,17 @@ Future<void> _loadFonts() async {
 
 void main() {
   const look = String.fromEnvironment('SIDEKICK_LOOK', defaultValue: 'default');
+  const lang = String.fromEnvironment('SIDEKICK_LANG', defaultValue: 'en');
+  if (lang != 'en') {
+    I18n.use(lang, (jsonDecode(File('assets/l10n/$lang.json').readAsStringSync()) as Map).cast());
+  }
 
-  testWidgets('every screen fits at every size ($look look)', (tester) async {
+  testWidgets('every screen fits at every size ($look look, $lang)', (tester) async {
     HttpOverrides.global = null;
     tester.view.devicePixelRatio = 1;
     SharedPreferences.setMockInitialValues({'name': 'Gaming PC', 'welcomed': true});
-    final out = Directory('build/screenshots/sizes')..createSync(recursive: true);
+    final out = Directory(lang == 'en' ? 'build/screenshots/sizes' : 'build/screenshots/sizes-$lang')
+      ..createSync(recursive: true);
 
     late AppState state;
     late SidekickServer phone;
@@ -137,7 +148,9 @@ void main() {
 
     final tabs = look == 'nothing'
         ? ['DEVICES', 'SEND', 'REMOTE', 'SETTINGS']
-        : ['Devices', 'Chat', 'Send', 'Remote', 'Settings'];
+        : [
+            for (final tab in ['Devices', 'Chat', 'Send', 'Remote', 'Settings']) tr(tab),
+          ];
     for (final (w, h, kind) in [
       (360.0, 740.0, 'phone'),
       (430.0, 932.0, 'phone'),
@@ -191,7 +204,7 @@ void main() {
     tester.platformDispatcher.clearTextScaleFactorTestValue();
     FlutterError.onError = report;
     debugForceMobile = false;
-    File(p.join(out.path, 'overflows-$look.txt')).writeAsStringSync(overflows.join('\n'));
+    File(p.join(out.path, 'overflows-$look-$lang.txt')).writeAsStringSync(overflows.join('\n'));
 
     await tester.runAsync(() async {
       await phone.stop();

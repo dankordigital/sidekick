@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../core/bluetooth.dart';
+import '../core/i18n.dart';
 import 'permissions.dart';
 import 'widgets.dart';
 
@@ -91,7 +92,7 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
                       // Hidden rather than removed, so the header doesn't jump.
                       Visibility.maintain(
                         visible: !last,
-                        child: TextButton(onPressed: state.finishWelcome, child: const Text('Skip')),
+                        child: TextButton(onPressed: state.finishWelcome, child: Text(tr('Skip'))),
                       ),
                     ],
                   ),
@@ -126,13 +127,13 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
                   ),
                   Row(
                     children: [
-                      if (_index > 0) TextButton(onPressed: () => _go(-1), child: const Text('Back')),
+                      if (_index > 0) TextButton(onPressed: () => _go(-1), child: Text(tr('Back'))),
                       const Spacer(),
                       FilledButton.icon(
                         onPressed: () => _go(1),
                         icon: Icon(last ? Icons.check : Icons.arrow_forward),
                         iconAlignment: IconAlignment.end,
-                        label: Text(last ? 'Start using Sidekick' : 'Continue'),
+                        label: Text(last ? tr('Start using Sidekick') : tr('Continue')),
                         style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                       ),
                     ],
@@ -149,19 +150,27 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
   Widget _page(_Step step, ColorScheme scheme) => switch (step) {
     _Step.hello => _Page(
       icon: Icons.waving_hand_outlined,
-      title: 'Welcome to Sidekick',
-      body: 'Your phone and computer, working as one. Here\'s what you can do:',
-      children: const [
-        _Feature(Icons.swap_horiz, 'Send files both ways', 'Drag, drop or pick: photos, videos, documents.'),
-        _Feature(Icons.mouse_outlined, 'Use one device from another', 'Touchpad, keyboard and shortcuts.'),
-        _Feature(Icons.wifi_rounded, 'Works over Wi-Fi', 'Same network, or a direct link when there isn\'t one.'),
-        _Feature(Icons.lock_outline, 'Private by design', 'Everything is encrypted and stays between your devices.'),
+      title: tr('Welcome to Sidekick'),
+      body: tr('Your phone and computer, working as one. Here\'s what you can do:'),
+      children: [
+        _Feature(Icons.swap_horiz, tr('Send files both ways'), tr('Drag, drop or pick: photos, videos, documents.')),
+        _Feature(Icons.mouse_outlined, tr('Use one device from another'), tr('Touchpad, keyboard and shortcuts.')),
+        _Feature(
+          Icons.wifi_rounded,
+          tr('Works over Wi-Fi'),
+          tr('Same network, or a direct link when there isn\'t one.'),
+        ),
+        _Feature(
+          Icons.lock_outline,
+          tr('Private by design'),
+          tr('Everything is encrypted and stays between your devices.'),
+        ),
       ],
     ),
     _Step.name => _Page(
       icon: Icons.badge_outlined,
-      title: 'Name this device',
-      body: 'This is how your other devices will see it. You can change it later in Settings.',
+      title: tr('Name this device'),
+      body: tr('This is how your other devices will see it. You can change it later in Settings.'),
       children: [
         TextField(
           controller: _name,
@@ -169,17 +178,18 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
           maxLength: 40,
           textInputAction: TextInputAction.next,
           onSubmitted: (_) => _go(1),
-          decoration: InputDecoration(labelText: 'Device name', prefixIcon: Icon(platformIcon(state.me.platform))),
+          decoration: InputDecoration(labelText: tr('Device name'), prefixIcon: Icon(platformIcon(state.me.platform))),
         ),
       ],
     ),
     _Step.permissions => _Page(
       icon: Icons.verified_user_outlined,
-      title: 'A few permissions',
+      title: tr('A few permissions'),
       body: hostIsIOS
-          ? 'iOS will ask to let Sidekick find devices on your network and use Bluetooth. Allow both so your '
-                'computer can find this iPhone.'
-          : 'Each one turns on a feature. Allow what you need now, or later in Settings.',
+          ? tr(
+              'iOS will ask to let Sidekick find devices on your network and use Bluetooth. Allow both so your computer can find this iPhone.',
+            )
+          : tr('Each one turns on a feature. Allow what you need now, or later in Settings.'),
       children: [
         _Group(
           children: [
@@ -188,10 +198,11 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
             if (hostIsIOS)
               SwitchListTile(
                 secondary: const Icon(Icons.bolt_outlined),
-                title: const Text('Keep running in the background'),
-                subtitle: const Text(
-                  'So your computer can still reach this iPhone while you use other apps. Uses a little more '
-                  'battery.',
+                title: Text(tr('Keep running in the background')),
+                subtitle: Text(
+                  tr(
+                    'So your computer can still reach this iPhone while you use other apps. Uses a little more battery.',
+                  ),
                 ),
                 isThreeLine: true,
                 value: state.keepRunning,
@@ -200,15 +211,15 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
             if (state.bluetooth case final bt?)
               ListTile(
                 leading: const Icon(Icons.bluetooth),
-                title: const Text('Bluetooth'),
-                subtitle: const Text('To find nearby devices when there\'s no Wi-Fi.'),
+                title: Text(tr('Bluetooth')),
+                subtitle: Text(tr('To find nearby devices when there\'s no Wi-Fi.')),
                 trailing: switch (bt.status) {
                   BluetoothStatus.on => const Icon(Icons.check_circle, color: Colors.green),
                   BluetoothStatus.unauthorized => FilledButton.tonal(
                     onPressed: bt.requestPermission,
-                    child: const Text('Allow'),
+                    child: Text(tr('Allow')),
                   ),
-                  BluetoothStatus.off => const Text('Off'),
+                  BluetoothStatus.off => Text(tr('Off')),
                   _ => null,
                 },
               ),
@@ -218,23 +229,23 @@ class _WelcomeFlowState extends State<WelcomeFlow> {
     ),
     _Step.connect => _Page(
       icon: Icons.devices_outlined,
-      title: 'Connect your other device',
-      body: 'Install Sidekick there too, then:',
-      children: const [
+      title: tr('Connect your other device'),
+      body: tr('Install Sidekick there too, then:'),
+      children: [
         _Feature(
           Icons.looks_one_outlined,
-          'Open Sidekick on both',
-          'Best on the same Wi-Fi. No Wi-Fi? Keep them close: Sidekick links them directly.',
+          tr('Open Sidekick on both'),
+          tr('Best on the same Wi-Fi. No Wi-Fi? Keep them close: Sidekick links them directly.'),
         ),
         _Feature(
           Icons.looks_two_outlined,
-          'Tap Pair next to the other device',
-          'It shows up under Nearby on the Devices tab. Or scan its QR code: Connect device → QR code.',
+          tr('Tap Pair next to the other device'),
+          tr('It shows up under Nearby on the Devices tab. Or scan its QR code: Connect device → QR code.'),
         ),
         _Feature(
           Icons.looks_3_outlined,
-          'Type the 6-digit code it shows',
-          'That\'s it: the two devices now trust each other, and only each other.',
+          tr('Type the 6-digit code it shows'),
+          tr('That\'s it: the two devices now trust each other, and only each other.'),
         ),
       ],
     ),

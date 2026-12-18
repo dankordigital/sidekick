@@ -179,6 +179,14 @@ struct WidgetLast: Decodable {
 struct WidgetData: Decodable {
   var last: WidgetLast?
   var devices: [WidgetDevice]
+  /// The widgets' words in Sidekick's language (the app sends them).
+  var labels: [String: String]? = nil
+
+  /// [english] in Sidekick's language.
+  func word(_ key: String, _ english: String) -> String {
+    guard let word = labels?[key], !word.isEmpty else { return english }
+    return word
+  }
 
   static let empty = WidgetData(last: nil, devices: [])
   static let sample = WidgetData(
@@ -259,7 +267,7 @@ struct LastFileView: View {
       Text("sk").font(.system(size: 17, weight: .heavy)).foregroundStyle(wText)
       Spacer(minLength: 0)
       if let last = data.last {
-        Text("Received").font(.system(size: 12)).foregroundStyle(wMuted)
+        Text(data.word("received", "Received")).font(.system(size: 12)).foregroundStyle(wMuted)
         Text(last.name)
           .font(.system(size: 15, weight: .semibold))
           .foregroundStyle(wText)
@@ -270,7 +278,7 @@ struct LastFileView: View {
           .lineLimit(1)
       } else {
         Circle().fill(wOk).frame(width: 8, height: 8)
-        Text("Ready to receive")
+        Text(data.word("readyToReceive", "Ready to receive"))
           .font(.system(size: 15, weight: .semibold))
           .foregroundStyle(wText)
       }
@@ -301,7 +309,7 @@ struct DevicesView: View {
       Text("Sidekick").font(.system(size: 14, weight: .bold)).foregroundStyle(wText)
       if data.devices.isEmpty {
         Spacer(minLength: 0)
-        Text("Pair a device in Sidekick to see it here.")
+        Text(data.word("pairFirst", "Pair a device in Sidekick to see it here."))
           .font(.system(size: 13))
           .foregroundStyle(wMuted)
         Spacer(minLength: 0)
@@ -315,13 +323,13 @@ struct DevicesView: View {
               .background(RoundedRectangle(cornerRadius: 9).fill(wRaised))
             VStack(alignment: .leading, spacing: 1) {
               Text(device.name).font(.system(size: 14)).foregroundStyle(wText).lineLimit(1)
-              Text(device.online ? "Ready" : "Not reachable")
+              Text(device.online ? data.word("ready", "Ready") : data.word("notReachable", "Not reachable"))
                 .font(.system(size: 11))
                 .foregroundStyle(device.online ? wOk : wMuted)
             }
             Spacer(minLength: 4)
             Link(destination: link("send", device.id)) {
-              Text("Send")
+              Text(data.word("send", "Send"))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(wOnWhite)
                 .padding(.horizontal, 12)
@@ -329,7 +337,7 @@ struct DevicesView: View {
                 .background(Capsule().fill(wWhite))
             }
             Link(destination: link("ping", device.id)) {
-              Text("Ping")
+              Text(data.word("ping", "Ping"))
                 .font(.system(size: 13))
                 .foregroundStyle(wText)
                 .padding(.horizontal, 12)

@@ -7,6 +7,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import 'lucide.dart';
 import 'widgets.dart' show isMobile;
@@ -371,7 +372,7 @@ Future<void> showActions(
                 ),
               ),
               IconButton(
-                tooltip: 'Close',
+                tooltip: tr('Close'),
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close_rounded, size: 20),
                 style: IconButton.styleFrom(backgroundColor: K.raised, minimumSize: const Size(44, 44)),
@@ -459,7 +460,7 @@ class KDevicePicker extends StatelessWidget {
     final many = state.paired.length > 1;
     return Semantics(
       button: many,
-      label: '${device.name}${many ? '. Pick another device' : ''}',
+      label: '${device.name}${many ? tr('. Pick another device') : ''}',
       excludeSemantics: true,
       child: Material(
         color: K.panel,
@@ -485,7 +486,7 @@ class KDevicePicker extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        online ? '${how ?? 'Connected'} · encrypted' : 'Not reachable',
+                        online ? tr('{how} · encrypted', {'how': how ?? tr('Connected')}) : tr('Not reachable'),
                         style: TextStyle(fontSize: 12.5, color: online ? K.ok : K.faint),
                       ),
                     ],
@@ -503,7 +504,7 @@ class KDevicePicker extends StatelessWidget {
   /// The list of devices to pick from (also for "Choose a computer").
   Future<void> pickDevice(BuildContext context) => showActions(
     context,
-    title: 'Choose a device',
+    title: tr('Choose a device'),
     options: [
       for (final d in _choices) (d.id == device.id ? '${d.name}  ✓' : d.name, deviceIcon(d.platform), () => onPick(d)),
     ],

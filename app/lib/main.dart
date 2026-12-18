@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
+import 'core/i18n.dart';
 import 'platform/autoload.dart';
 import 'platform/desktop_window.dart';
+import 'platform/language.dart';
 import 'platform/sound.dart';
 import 'ui/app_theme.dart';
 import 'ui/corner_popup.dart';
@@ -23,6 +25,9 @@ Future<void> main([List<String> args = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
   _catchErrors();
   try {
+    // The system's language, before anything says a word (the tray's menu
+    // included).
+    await Language.load();
     // Windows and Mac: closing the window keeps Sidekick in the tray.
     if (DesktopWindow.supported) {
       try {
@@ -70,11 +75,11 @@ void _catchErrors() {
     return true;
   };
   if (kReleaseMode) {
-    ErrorWidget.builder = (details) => const Center(
+    ErrorWidget.builder = (details) => Center(
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Text(
-          'Something went wrong showing this part. Switch tabs and back to retry.',
+          tr('Something went wrong showing this part. Switch tabs and back to retry.'),
           textAlign: TextAlign.center,
           textDirection: TextDirection.ltr,
           style: TextStyle(color: Color(0xFF888888), fontSize: 13),
@@ -93,6 +98,9 @@ class _StartupFailed extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Sidekick',
     debugShowCheckedModeBanner: false,
+    locale: Language.locale,
+    supportedLocales: Language.supportedLocales,
+    localizationsDelegates: Language.delegates,
     theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4), useMaterial3: true),
     darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4), brightness: Brightness.dark, useMaterial3: true),
     home: Scaffold(
@@ -106,14 +114,14 @@ class _StartupFailed extends StatelessWidget {
               children: [
                 const Icon(Icons.error_outline_rounded, size: 48),
                 const SizedBox(height: 16),
-                const Text("Sidekick couldn't start", style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(tr('Sidekick couldn\'t start'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text('$error', textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: retry,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
+                  label: Text(tr('Try again')),
                 ),
               ],
             ),
@@ -140,7 +148,7 @@ class SidekickApp extends StatelessWidget {
 
   /// Sidekick 4.0: one look, dark (the owner's call). Made once.
   ThemeData _themeFor(ColorScheme? dynamic, Brightness brightness) =>
-      _themes['4.0'] ??= sidekickTheme(sidekick4Scheme());
+      _themes['4.0-${I18n.language}'] ??= sidekickTheme(sidekick4Scheme());
 
   /// Liquid Glass is gone with 4.0's one look.
   bool get _glass => false;
@@ -164,10 +172,16 @@ class SidekickApp extends StatelessWidget {
           state.nothingLook,
           state.welcomed,
           state.sound,
+          Language.changed.value,
         ),
         builder: (context) => MaterialApp(
+          // A new language builds every screen again, in it.
+          key: ValueKey(Language.changed.value),
           title: 'Sidekick',
           debugShowCheckedModeBanner: false,
+          locale: Language.locale,
+          supportedLocales: Language.supportedLocales,
+          localizationsDelegates: Language.delegates,
           // The 4.0 look is dark only; the older looks still follow the choice.
           themeMode: state.nothingLook || state.customLook || _glass ? state.themeMode : ThemeMode.dark,
           theme: _themeFor(lightDynamic, Brightness.light),
@@ -258,6 +272,7 @@ class _RebuildOnState extends State<_RebuildOn> {
   void initState() {
     super.initState();
     widget.state.addListener(_changed);
+    Language.changed.addListener(_changed);
   }
 
   @override
@@ -273,6 +288,7 @@ class _RebuildOnState extends State<_RebuildOn> {
   @override
   void dispose() {
     widget.state.removeListener(_changed);
+    Language.changed.removeListener(_changed);
     super.dispose();
   }
 

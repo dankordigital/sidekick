@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../core/errors.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/pairing_qr.dart';
 import '../core/server.dart';
@@ -49,12 +50,16 @@ class DevicesPage extends StatelessWidget {
         children: [
           enter(
             KTitle(
-              'Devices',
-              action: KPill('+ Connect', style: KPillStyle.dark, onPressed: () => showConnectOptions(context, state)),
+              tr('Devices'),
+              action: KPill(
+                tr('+ Connect'),
+                style: KPillStyle.dark,
+                onPressed: () => showConnectOptions(context, state),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          enter(const KSub('Your devices, a little closer.')),
+          enter(KSub(tr('Your devices, a little closer.'))),
           if (paired.isEmpty) ...[
             const SizedBox(height: 16),
             enter(_BetterTogether(onConnect: () => showConnectOptions(context, state))),
@@ -66,19 +71,19 @@ class DevicesPage extends StatelessWidget {
           ],
           if (favourites.isNotEmpty) ...[
             const SizedBox(height: 16),
-            enter(const KLabel('Favorites', icon: Icons.star_border_rounded)),
+            enter(KLabel(tr('Favorites'), icon: Icons.star_border_rounded)),
             const SizedBox(height: 10),
             enter(_Rows(state: state, devices: favourites, onOpen: onOpen)),
           ],
           if (others.isNotEmpty) ...[
             const SizedBox(height: 16),
-            enter(const KLabel('Paired')),
+            enter(KLabel(tr('Paired'))),
             const SizedBox(height: 10),
             enter(_Rows(state: state, devices: others, onOpen: onOpen)),
           ],
           if (nearby.isNotEmpty) ...[
             const SizedBox(height: 16),
-            enter(const KLabel('Nearby')),
+            enter(KLabel(tr('Nearby'))),
             const SizedBox(height: 10),
             for (final d in nearby) ...[
               enter(
@@ -88,11 +93,11 @@ class DevicesPage extends StatelessWidget {
                     platform: d.platform,
                     color: K.platformColor(d.platform),
                     name: d.name,
-                    status: d.address == null ? 'Nearby over Bluetooth' : 'Same Wi-Fi',
+                    status: d.address == null ? tr('Nearby over Bluetooth') : tr('Same Wi-Fi'),
                     statusColor: K.faint,
                     onTap: () => pairWith(context, state, d),
                     action: KPill(
-                      'Pair',
+                      tr('Pair'),
                       style: KPillStyle.outline,
                       small: true,
                       onPressed: () => pairWith(context, state, d),
@@ -102,7 +107,7 @@ class DevicesPage extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
-            enter(const KSub('Only devices on your Wi-Fi can find you.', size: 12.5)),
+            enter(KSub(tr('Only devices on your Wi-Fi can find you.'), size: 12.5)),
           ],
           // Room to scroll the last row above the floating dock.
           const SizedBox(height: 24),
@@ -125,14 +130,14 @@ class _BetterTogether extends StatelessWidget {
       children: [
         const KDeviceTile(platform: DevicePlatform.macos, color: K.green, size: 52),
         const SizedBox(height: 12),
-        const Text(
-          'Better together.',
+        Text(
+          tr('Better together.'),
           style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: K.text),
         ),
         const SizedBox(height: 8),
-        const KSub('Send files, keep notes and control your computer, all over your Wi-Fi.'),
+        KSub(tr('Send files, keep notes and control your computer, all over your Wi-Fi.')),
         const SizedBox(height: 16),
-        KPill('Connect a device', onPressed: onConnect),
+        KPill(tr('Connect a device'), onPressed: onConnect),
       ],
     ),
   );
@@ -157,8 +162,8 @@ class _NeedsYou extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Needs you',
+          Text(
+            tr('Needs you'),
             style: TextStyle(color: K.amber, fontWeight: FontWeight.w500, fontSize: 14),
           ),
           const SizedBox(height: 12),
@@ -167,12 +172,14 @@ class _NeedsYou extends StatelessWidget {
             color: K.platformColor(offer.from.platform),
             tileBackground: const Color(0x33000000),
             name: offer.from.name,
-            status: n == 1 ? 'Wants to send you ${offer.files.first.name}' : 'Wants to send you $n files',
+            status: n == 1
+                ? tr('Wants to send you {name}', {'name': offer.files.first.name})
+                : trn(n, 'Wants to send you {n} file', 'Wants to send you {n} files'),
             statusColor: const Color(0xB3FFE2AD),
             padding: EdgeInsets.zero,
             onTap: () => showIncomingOffer(context, offer, state: state),
             action: KPill(
-              'View',
+              tr('View'),
               style: KPillStyle.amber,
               onPressed: () => showIncomingOffer(context, offer, state: state),
             ),
@@ -206,12 +213,15 @@ class _Receiving extends StatelessWidget {
               platform: offer.from.platform,
               color: K.platformColor(offer.from.platform),
               name: offer.from.name,
-              status:
-                  'Receiving · ${(fraction * 100).floor()}% · ${formatBytes(snap.data ?? 0)} of ${formatBytes(total)}',
+              status: tr('Receiving · {pct}% · {done} of {total}', {
+                'pct': (fraction * 100).floor(),
+                'done': formatBytes(snap.data ?? 0),
+                'total': formatBytes(total),
+              }),
               statusColor: K.muted,
               padding: EdgeInsets.zero,
               onTap: open,
-              action: KPill('View', style: KPillStyle.dark, small: true, onPressed: open),
+              action: KPill(tr('View'), style: KPillStyle.dark, small: true, onPressed: open),
             ),
             const SizedBox(height: 12),
             ClipRRect(
@@ -254,7 +264,7 @@ class _PairedRow extends StatelessWidget {
   }
 
   Future<void> _send(BuildContext context) async {
-    final files = await pickFilesToSend(context, title: 'Send to ${device.name}');
+    final files = await pickFilesToSend(context, title: tr('Send to {name}', {'name': device.name}));
     if (files.isNotEmpty) await state.sendFiles(device, files);
   }
 
@@ -267,19 +277,21 @@ class _PairedRow extends StatelessWidget {
     final finding = state.isFinding(device.id);
     final String status;
     if (reset) {
-      status = 'Pair again to keep using it';
+      status = tr('Pair again to keep using it');
     } else if (online) {
-      status = '${how ?? 'Connected'} · ready';
+      status = tr('{how} · ready', {'how': how ?? tr('Connected')});
     } else if (finding) {
-      status = 'Looking for it…';
+      status = tr('Looking for it…');
     } else {
-      status = seen == null ? 'Not reachable · open Sidekick' : 'Not reachable · seen ${formatAgo(seen)}';
+      status = seen == null
+          ? tr('Not reachable · open Sidekick')
+          : tr('Not reachable · seen {seen}', {'seen': formatAgo(seen)});
     }
     final Widget action = reset
-        ? KPill('Pair again', onPressed: () => pairWith(context, state, state.forgetForRepair(device)))
+        ? KPill(tr('Pair again'), onPressed: () => pairWith(context, state, state.forgetForRepair(device)))
         : online
-        ? KPill('Send', onPressed: () => _send(context))
-        : KPill('Try again', style: KPillStyle.outline, onPressed: finding ? null : () => state.findDevice(device));
+        ? KPill(tr('Send'), onPressed: () => _send(context))
+        : KPill(tr('Try again'), style: KPillStyle.outline, onPressed: finding ? null : () => state.findDevice(device));
     return MaybeDropTarget(
       onFiles: (files) => state.sendFiles(device, files),
       child: KRow(
@@ -304,13 +316,13 @@ class _PairedRow extends StatelessWidget {
     final canControl = (caps?.input ?? true) && device.platform != DevicePlatform.ios;
     final favourite = state.alwaysAccept.contains(device.id);
     final options = <(String, IconData, VoidCallback?)>[
-      ('Open chat', Icons.chat_bubble_outline_rounded, () => _open(1)),
+      (tr('Open chat'), Icons.chat_bubble_outline_rounded, () => _open(1)),
       if (caps?.files ?? true)
-        ('Browse files', Icons.folder_open_rounded, online ? () => showFilesOf(context, state, device) : null),
-      if (canControl) ('Remote control', Icons.mouse_outlined, online ? () => _open(3) : null),
-      ('Send text or a link', Icons.notes_rounded, online ? () => askAndSendText(context, state, device) : null),
+        (tr('Browse files'), Icons.folder_open_rounded, online ? () => showFilesOf(context, state, device) : null),
+      if (canControl) (tr('Remote control'), Icons.mouse_outlined, online ? () => _open(3) : null),
+      (tr('Send text or a link'), Icons.notes_rounded, online ? () => askAndSendText(context, state, device) : null),
       (
-        'Ping',
+        tr('Ping'),
         Icons.notifications_active_outlined,
         online
             ? () async {
@@ -320,11 +332,11 @@ class _PairedRow extends StatelessWidget {
             : null,
       ),
       (
-        favourite ? 'Remove from Favorites' : 'Add to Favorites',
+        favourite ? tr('Remove from Favorites') : tr('Add to Favorites'),
         favourite ? Icons.star_rounded : Icons.star_border_rounded,
         () => state.setAlwaysAccept(device.id, !favourite),
       ),
-      ('Unpair', Icons.link_off_rounded, () => _confirmUnpair(context)),
+      (tr('Unpair'), Icons.link_off_rounded, () => _confirmUnpair(context)),
     ];
     await showActions(context, title: device.name, options: options);
   }
@@ -333,13 +345,13 @@ class _PairedRow extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Unpair ${device.name}?'),
-        content: const Text(
-          "The two devices won't be able to send files to or control each other until you pair them again.",
+        title: Text(tr('Unpair {name}?', {'name': device.name})),
+        content: Text(
+          tr('The two devices won\'t be able to send files to or control each other until you pair them again.'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Unpair')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Unpair'))),
         ],
       ),
     );
@@ -351,7 +363,9 @@ Future<void> pairWith(BuildContext context, AppState state, DeviceInfo device) a
   try {
     await state.requestPairing(device);
   } catch (e) {
-    if (context.mounted) showError(context, e, title: "Couldn't pair with ${device.name}", device: device.name);
+    if (context.mounted) {
+      showError(context, e, title: tr('Couldn\'t pair with {name}', {'name': device.name}), device: device.name);
+    }
     return;
   }
   if (!context.mounted) return;
@@ -423,7 +437,9 @@ class _EnterPinDialogState extends State<_EnterPinDialog> {
         await _submit();
       default:
         setState(
-          () => _error = "That's not the code ${widget.device.name} is showing. Scan the one next to the 6 digits.",
+          () => _error = tr('That\'s not the code {name} is showing. Scan the one next to the 6 digits.', {
+            'name': widget.device.name,
+          }),
         );
     }
   }
@@ -432,11 +448,11 @@ class _EnterPinDialogState extends State<_EnterPinDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       icon: Icon(platformIcon(widget.device.platform)),
-      title: Text('Pair with ${widget.device.name}'),
+      title: Text(tr('Pair with {name}', {'name': widget.device.name})),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Type the 6-digit code shown on ${widget.device.name}.', textAlign: TextAlign.center),
+          Text(tr('Type the 6-digit code shown on {name}.', {'name': widget.device.name}), textAlign: TextAlign.center),
           const SizedBox(height: 20),
           SizedBox(
             width: 220,
@@ -462,14 +478,14 @@ class _EnterPinDialogState extends State<_EnterPinDialog> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _scan,
               icon: const Icon(Icons.qr_code_scanner_rounded),
-              label: const Text('Scan the QR code instead'),
+              label: Text(tr('Scan the QR code instead')),
             ),
           ],
         ],
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _busy ? null : _submit, child: const Text('Pair')),
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Pair'))),
       ],
     );
   }
@@ -483,26 +499,26 @@ List<_ConnectWay> _connectWays(BuildContext context, AppState state) => [
   (
     icon: Icons.wifi_rounded,
     title: 'Wi-Fi',
-    detail: state.scanning ? 'Looking on this network…' : 'Find devices on the same Wi-Fi',
+    detail: state.scanning ? tr('Looking on this network…') : tr('Find devices on the same Wi-Fi'),
     onTap: state.scanning ? null : state.scanNetwork,
   ),
   (
     icon: Icons.qr_code_2_rounded,
-    title: 'QR code',
-    detail: canScanQr ? 'Show or scan a code, nothing to type' : 'Show a code to scan with your phone',
+    title: tr('QR code'),
+    detail: canScanQr ? tr('Show or scan a code, nothing to type') : tr('Show a code to scan with your phone'),
     onTap: () => showMyQrCode(context, state),
   ),
   (
     icon: Icons.dialpad_rounded,
-    title: 'Address',
-    detail: 'Type the address shown on the other device',
+    title: tr('Address'),
+    detail: tr('Type the address shown on the other device'),
     onTap: () => _addByIp(context, state),
   ),
   if (state.bluetooth != null || AppState.bluetoothSupported)
     (
       icon: Icons.bluetooth_rounded,
-      title: 'Bluetooth',
-      detail: 'Only when there\'s no shared Wi-Fi',
+      title: tr('Bluetooth'),
+      detail: tr('Only when there\'s no shared Wi-Fi'),
       onTap: () => showBluetoothPairing(context, state),
     ),
 ];
@@ -534,13 +550,13 @@ Future<void> showConnectOptions(BuildContext context, AppState state) {
     return showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Connect a device'),
+        title: Text(tr('Connect a device')),
         contentPadding: const EdgeInsets.only(top: 12, bottom: 8),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: SingleChildScrollView(child: options(dialog)),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(tr('Cancel')))],
       ),
     );
   }
@@ -556,7 +572,7 @@ Future<void> showConnectOptions(BuildContext context, AppState state) {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text('Connect a device', style: Theme.of(sheet).textTheme.titleLarge),
+              child: Text(tr('Connect a device'), style: Theme.of(sheet).textTheme.titleLarge),
             ),
             options(sheet),
             const SizedBox(height: 12),
@@ -573,27 +589,28 @@ Future<void> _addByIp(BuildContext context, AppState state) async {
   final address = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Connect by address'),
+      title: Text(tr('Connect by address')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Use this when the other device doesn't show up by itself. Its address (like 192.168.1.23) is under "
-            'its name on its Devices tab.',
+          Text(
+            tr(
+              'Use this when the other device doesn\'t show up by itself. Its address (like 192.168.1.23) is under its name on its Devices tab.',
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Address', hintText: '192.168.1.23'),
+            decoration: InputDecoration(labelText: tr('Address'), hintText: '192.168.1.23'),
             onSubmitted: (v) => Navigator.pop(context, v),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Connect')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(tr('Connect'))),
       ],
     ),
   );
@@ -602,7 +619,14 @@ Future<void> _addByIp(BuildContext context, AppState state) async {
     final info = await state.addByAddress(address);
     if (context.mounted) await pairWith(context, state, info);
   } catch (e) {
-    if (context.mounted) showError(context, e, title: "Couldn't connect to ${address.trim()}", device: address.trim());
+    if (context.mounted) {
+      showError(
+        context,
+        e,
+        title: tr('Couldn\'t connect to {address}', {'address': address.trim()}),
+        device: address.trim(),
+      );
+    }
   }
 }
 

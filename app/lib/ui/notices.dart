@@ -8,9 +8,12 @@
 //
 // Problems never come here: they're a pop-up with a Close button
 // (showError in widgets.dart).
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+
+import '../core/i18n.dart';
 
 /// The longest a notice stays up.
 const maxNoticeDuration = Duration(seconds: 10);
@@ -266,7 +269,7 @@ class _NoticeCardState extends State<NoticeCard> with TickerProviderStateMixin {
                 Semantics(
                   container: true,
                   button: true,
-                  label: 'Close',
+                  label: tr('Close'),
                   onTap: _leave,
                   excludeSemantics: true,
                   child: IconButton(

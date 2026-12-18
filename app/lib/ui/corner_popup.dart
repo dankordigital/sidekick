@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n.dart';
 import '../core/server.dart';
 import '../platform/sound.dart';
 import 'widgets.dart';
@@ -100,11 +101,11 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
           case OfferAnswer.accepted:
             _receive();
           case OfferAnswer.declined:
-            _gone = 'Declined';
+            _gone = tr('Declined');
             _settle(_Stage.gone);
             _finish();
           case OfferAnswer.cancelled || OfferAnswer.timedOut:
-            _gone = answer == OfferAnswer.timedOut ? 'No answer in time' : 'Stopped sending';
+            _gone = answer == OfferAnswer.timedOut ? tr('No answer in time') : tr('Stopped sending');
             _settle(_Stage.gone);
             _finish(after: const Duration(milliseconds: 1200));
         }
@@ -141,7 +142,7 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
   void _decline() {
     offer.decline();
     if (widget.sounds) unawaited(playDeclineSound());
-    _gone = 'Declined';
+    _gone = tr('Declined');
     _settle(_Stage.gone);
     _finish();
   }
@@ -154,7 +155,7 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
       onDone: () {
         if (!mounted) return;
         if (offer.stopped) {
-          _gone = offer.stoppedHere ? 'Stopped' : 'Stopped sending';
+          _gone = offer.stoppedHere ? tr('Stopped') : tr('Stopped sending');
           _settle(_Stage.gone);
           _finish(after: const Duration(milliseconds: 1400));
           return;
@@ -172,11 +173,11 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
     final files = offer.files;
     final total = offer.totalBytes;
     final fraction = total > 0 ? (_received / total).clamp(0.0, 1.0) : 0.0;
-    final count = files.length == 1 ? 'a file' : '${files.length} files';
+    final count = trn(files.length, 'a file', '{n} files');
     final subtitle = switch (_stage) {
-      _Stage.asking => 'wants to send you $count',
-      _Stage.receiving => 'Receiving… ${(fraction * 100).round()}%',
-      _Stage.done => files.length == 1 ? 'Received' : 'All ${files.length} files received',
+      _Stage.asking => tr('wants to send you {count}', {'count': count}),
+      _Stage.receiving => tr('Receiving… {pct}%', {'pct': (fraction * 100).round()}),
+      _Stage.done => trn(files.length, 'Received', 'All {n} files received'),
       _Stage.gone => _gone,
     };
     return Material(
@@ -286,7 +287,7 @@ class _CornerPopupState extends State<CornerPopup> with TickerProviderStateMixin
                                     if (widget.sounds) unawaited(playDeclineSound());
                                     unawaited(offer.stopReceiving());
                                   },
-                                  child: const Text('Stop'),
+                                  child: Text(tr('Stop')),
                                 ),
                               ],
                             ],
@@ -444,7 +445,7 @@ class _FileChip extends StatelessWidget {
                   TextSpan(text: first),
                   if (files.length > 1)
                     TextSpan(
-                      text: '  +${files.length - 1} more',
+                      text: tr('  +{n} more', {'n': files.length - 1}),
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                 ],
@@ -491,7 +492,7 @@ class _Answer extends StatelessWidget {
           child: OutlinedButton(
             onPressed: onDecline,
             style: OutlinedButton.styleFrom(minimumSize: shape, padding: EdgeInsets.zero),
-            child: const Text('Decline'),
+            child: Text(tr('Decline')),
           ),
         ),
         const SizedBox(width: 10),
@@ -500,7 +501,7 @@ class _Answer extends StatelessWidget {
             onPressed: onAccept,
             style: FilledButton.styleFrom(minimumSize: shape, padding: EdgeInsets.zero),
             icon: const Icon(Icons.download_rounded, size: 18),
-            label: const Text('Accept'),
+            label: Text(tr('Accept')),
           ),
         ),
       ],
@@ -537,7 +538,9 @@ class _Progress extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          total > 0 ? '${formatBytes(received)} of ${formatBytes(total)}' : formatBytes(received),
+          total > 0
+              ? tr('{done} of {total}', {'done': formatBytes(received), 'total': formatBytes(total)})
+              : formatBytes(received),
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],

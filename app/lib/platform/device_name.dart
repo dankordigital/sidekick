@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// A friendly name for this device, used until the user picks their own in
 /// Settings:
@@ -17,11 +18,11 @@ Future<String> detectDeviceName() async {
   final info = DeviceInfoPlugin();
   try {
     if (Host.isWindows) {
-      return _clean(_host()) ?? _clean((await info.windowsInfo).computerName) ?? 'Windows PC';
+      return _clean(_host()) ?? _clean((await info.windowsInfo).computerName) ?? tr('Windows PC');
     }
     if (Host.isMacOS) {
       final mac = await info.macOsInfo;
-      return _clean(mac.computerName) ?? _clean(_host()) ?? _clean(mac.modelName) ?? 'Mac';
+      return _clean(mac.computerName) ?? _clean(_host()) ?? _clean(mac.modelName) ?? tr('Mac');
     }
     if (Host.isIOS) {
       final ios = await info.iosInfo;
@@ -33,14 +34,14 @@ Future<String> detectDeviceName() async {
       return androidName(name: android.name, manufacturer: android.manufacturer, model: android.model);
     }
     if (Host.isLinux) {
-      return _clean(_host()) ?? _clean((await info.linuxInfo).prettyName) ?? 'Linux PC';
+      return _clean(_host()) ?? _clean((await info.linuxInfo).prettyName) ?? tr('Linux PC');
     }
   } catch (_) {
     // Fall through to the generic names below.
   }
-  if (Host.isIOS) return 'Unknown iPhone';
-  if (Host.isAndroid) return 'Unknown Android';
-  return _clean(_host()) ?? 'My computer';
+  if (Host.isIOS) return tr('Unknown iPhone');
+  if (Host.isAndroid) return tr('Unknown Android');
+  return _clean(_host()) ?? tr('My computer');
 }
 
 /// iOS: the owner's name for the device if iOS shares it, else the model.
@@ -50,7 +51,7 @@ String iosName({required String name, required String modelName, String kind = '
   if (given != null && !generic.contains(given.toLowerCase())) return given;
   final model = _clean(modelName);
   if (model != null && model != 'Unknown device') return model;
-  return 'Unknown $kind';
+  return tr('Unknown {kind}', {'kind': kind});
 }
 
 /// Android: the name from Settings, else maker + model, else "Unknown Android".
@@ -58,7 +59,7 @@ String androidName({required String name, required String manufacturer, required
   final given = _clean(name);
   if (given != null) return given;
   final m = _clean(model);
-  if (m == null) return 'Unknown Android';
+  if (m == null) return tr('Unknown Android');
   final maker = _clean(manufacturer);
   if (maker == null || m.toLowerCase().startsWith(maker.toLowerCase())) return m;
   return '${maker[0].toUpperCase()}${maker.substring(1)} $m';

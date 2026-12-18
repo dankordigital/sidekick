@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import 'kit.dart';
 import 'lucide.dart';
@@ -62,10 +63,10 @@ class DesktopSidebar extends StatelessWidget {
             for (final (i, label, icon) in items)
               _Item(label: label, icon: LucideIcon(icon, size: 17), selected: i == index, onTap: () => onTap(i)),
             const SizedBox(height: 18),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 6),
               child: Text(
-                'DEVICES',
+                tr('DEVICES'),
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: K.faint),
               ),
             ),
@@ -77,14 +78,14 @@ class DesktopSidebar extends StatelessWidget {
                     _Item(
                       label: d.name,
                       icon: _Dot(platform: d.platform, online: state.isOnline(d.id)),
-                      detail: state.isOnline(d.id) ? null : 'Away',
+                      detail: state.isOnline(d.id) ? null : tr('Away'),
                       selected: chatShown && state.selectedId == d.id,
                       onTap: () => onDevice(d.id),
                     ),
                   if (state.paired.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
-                      child: Text('None yet', style: TextStyle(fontSize: 12.5, color: K.faint)),
+                      child: Text(tr('None yet'), style: TextStyle(fontSize: 12.5, color: K.faint)),
                     ),
                 ],
               ),
@@ -102,7 +103,7 @@ class DesktopSidebar extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      ready == 0 ? 'Ready to receive' : 'Ready · $ready connected',
+                      ready == 0 ? tr('Ready to receive') : tr('Ready · {ready} connected', {'ready': ready}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, color: K.muted),

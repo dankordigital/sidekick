@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../app_state.dart';
 import '../core/server.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// iPhone: a transfer's progress on the Lock Screen and in the Dynamic
 /// Island (Live Activities, iOS 16.2+): `liveStart`, `liveUpdate` and
@@ -17,7 +18,8 @@ abstract final class LiveTransfers {
   static const _channel = MethodChannel('sidekick/ios');
   static const _every = Duration(seconds: 1);
 
-  static String _what(List<String> names) => names.length == 1 ? names.first : '${names.length} files';
+  static String _what(List<String> names) =>
+      names.length == 1 ? names.first : trn(names.length, '{n} file', '{n} files');
 
   /// Files coming in once [offer] is accepted (here or from a notification).
   static void followIncoming(TransferOffer offer) {
@@ -32,15 +34,15 @@ abstract final class LiveTransfers {
           'incoming': true,
           'title': _what([for (final f in offer.files) f.name]),
           'total': total,
-          'status': 'Receiving',
+          'status': tr('Receiving'),
         });
         var last = DateTime(0);
         offer.progress.listen((bytes) {
           final now = DateTime.now();
           if (now.difference(last) < _every) return;
           last = now;
-          _call('liveUpdate', {'id': offer.id, 'done': bytes, 'total': total, 'status': 'Receiving'});
-        }, onDone: () => _call('liveEnd', {'id': offer.id, 'done': total, 'total': total, 'status': 'Received'}));
+          _call('liveUpdate', {'id': offer.id, 'done': bytes, 'total': total, 'status': tr('Receiving')});
+        }, onDone: () => _call('liveEnd', {'id': offer.id, 'done': total, 'total': total, 'status': tr('Received')}));
       }),
     );
   }
@@ -60,7 +62,7 @@ abstract final class LiveTransfers {
           'incoming': false,
           'title': _what(send.names),
           'total': send.total,
-          'status': 'Sending',
+          'status': tr('Sending'),
         });
       }
       if (!started) {
@@ -75,10 +77,10 @@ abstract final class LiveTransfers {
           'done': ok ? send.total : send.done,
           'total': send.total,
           'status': switch (send.phase) {
-            SendPhase.done => 'Sent',
-            SendPhase.declined => 'Declined',
-            SendPhase.noAnswer => 'No answer',
-            _ => "Didn't send",
+            SendPhase.done => tr('Sent'),
+            SendPhase.declined => tr('Declined'),
+            SendPhase.noAnswer => tr('No answer'),
+            _ => tr('Didn\'t send'),
           },
           'failed': !ok,
         });
@@ -87,7 +89,7 @@ abstract final class LiveTransfers {
       final now = DateTime.now();
       if (now.difference(last) < _every) return;
       last = now;
-      _call('liveUpdate', {'id': id, 'done': send.done, 'total': send.total, 'status': 'Sending'});
+      _call('liveUpdate', {'id': id, 'done': send.done, 'total': send.total, 'status': tr('Sending')});
     }
 
     send.addListener(changed);

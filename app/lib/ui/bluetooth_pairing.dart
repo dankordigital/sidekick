@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../core/bluetooth.dart';
+import '../core/i18n.dart';
 import 'devices_page.dart';
 import 'widgets.dart';
 
@@ -15,14 +16,15 @@ Future<void> showBluetoothPairing(BuildContext context, AppState state) async {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.bluetooth_rounded),
-        title: const Text('Turn on Bluetooth?'),
-        content: const Text(
-          'Sidekick uses Wi-Fi. Bluetooth is for connecting when a device has no Wi-Fi, '
-          'and you can turn it off again in Settings.',
+        title: Text(tr('Turn on Bluetooth?')),
+        content: Text(
+          tr(
+            'Sidekick uses Wi-Fi. Bluetooth is for connecting when a device has no Wi-Fi, and you can turn it off again in Settings.',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Turn on')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Not now'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Turn on'))),
         ],
       ),
     );
@@ -90,9 +92,9 @@ class _BluetoothPairingState extends State<_BluetoothPairing> {
                 children: [
                   Icon(Icons.bluetooth_searching, color: scheme.primary, size: 28),
                   const SizedBox(width: 12),
-                  Expanded(child: Text('Pair over Bluetooth', style: text.headlineSmall)),
+                  Expanded(child: Text(tr('Pair over Bluetooth'), style: text.headlineSmall)),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr('Close'),
                     onPressed: () => Navigator.of(this.context).maybePop(),
                     icon: const Icon(Icons.close),
                   ),
@@ -100,8 +102,9 @@ class _BluetoothPairingState extends State<_BluetoothPairing> {
               ),
               const SizedBox(height: 8),
               Text(
-                'For when there\'s no Wi-Fi. Open Sidekick on the other device with Bluetooth on and keep it on '
-                'screen. It shows up here within a few seconds.',
+                tr(
+                  'For when there\'s no Wi-Fi. Open Sidekick on the other device with Bluetooth on and keep it on screen. It shows up here within a few seconds.',
+                ),
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
@@ -117,17 +120,20 @@ class _BluetoothPairingState extends State<_BluetoothPairing> {
                             const SizedBox(height: 16),
                             Text(
                               bt?.status == BluetoothStatus.on
-                                  ? 'Searching for Sidekick devices nearby…'
-                                  : 'Waiting for Bluetooth…',
+                                  ? tr('Searching for Sidekick devices nearby…')
+                                  : tr('Waiting for Bluetooth…'),
                               textAlign: TextAlign.center,
                             ),
                             if (bt?.lastDevicesAround case final around?) ...[
                               const SizedBox(height: 8),
                               Text(
                                 around == 0
-                                    ? "This device doesn't hear any Bluetooth devices at all right now."
-                                    : 'Hears $around Bluetooth device${around == 1 ? '' : 's'} around, but none '
-                                          'running Sidekick yet.',
+                                    ? tr('This device doesn\'t hear any Bluetooth devices at all right now.')
+                                    : trn(
+                                        around,
+                                        'Hears {n} Bluetooth device around, but none running Sidekick yet.',
+                                        'Hears {n} Bluetooth devices around, but none running Sidekick yet.',
+                                      ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                               ),
@@ -166,13 +172,13 @@ class _BluetoothPairingState extends State<_BluetoothPairing> {
                     : const Icon(Icons.bluetooth))
               : Icon(platformIcon(info.platform)),
         ),
-        title: Text(info?.name ?? (c.error == null ? 'Sidekick device' : 'Couldn\'t connect')),
+        title: Text(info?.name ?? (c.error == null ? tr('Sidekick device') : tr('Couldn\'t connect'))),
         subtitle: Text(
           info != null
               ? '${info.platform.name}$signal'
               : c.error != null
               ? '${c.error}$signal'
-              : 'Reading its name…$signal',
+              : tr('Reading its name…{signal}', {'signal': signal}),
           maxLines: c.error != null && info == null ? 5 : 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: c.error != null && info == null ? scheme.error : null),
@@ -183,34 +189,34 @@ class _BluetoothPairingState extends State<_BluetoothPairing> {
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextButton(onPressed: () => state.bluetooth?.retry(key), child: const Text('Try again')),
+                        TextButton(onPressed: () => state.bluetooth?.retry(key), child: Text(tr('Try again'))),
                         if (c.error == BluetoothService.stalePairingHelp &&
                             (state.bluetooth?.canOpenBluetoothSettings ?? false))
                           TextButton(
                             onPressed: () => state.bluetooth?.openBluetoothSettings(),
-                            child: const Text('Settings'),
+                            child: Text(tr('Settings')),
                           ),
                       ],
                     )
                   : null)
             : paired != null && state.needsRepair(paired) == null
-            ? const Chip(avatar: Icon(Icons.check, size: 16), label: Text('Paired'))
+            ? Chip(avatar: Icon(Icons.check, size: 16), label: Text(tr('Paired')))
             : FilledButton(
                 onPressed: () {
                   if (paired != null) state.forgetForRepair(paired);
                   pairWith(context, state, info);
                 },
-                child: Text(paired != null ? 'Pair again' : 'Pair'),
+                child: Text(paired != null ? tr('Pair again') : tr('Pair')),
               ),
       ),
     );
   }
 
   static String _signal(int rssi) => rssi > -60
-      ? 'very close'
+      ? tr('very close')
       : rssi > -75
-      ? 'nearby'
-      : 'far';
+      ? tr('nearby')
+      : tr('far');
 }
 
 class _Status extends StatelessWidget {
@@ -227,29 +233,30 @@ class _Status extends StatelessWidget {
         Icons.bluetooth_disabled,
         problem,
         bt!.canOpenBluetoothSettings
-            ? TextButton(onPressed: bt.openBluetoothSettings, child: const Text('Settings'))
+            ? TextButton(onPressed: bt.openBluetoothSettings, child: Text(tr('Settings')))
             : null,
       ),
       null || BluetoothStatus.unsupported => (
         Icons.bluetooth_disabled,
-        "This device's Bluetooth is too old for Sidekick (it needs Bluetooth 4.0 or newer).",
+        tr('This device\'s Bluetooth is too old for Sidekick (it needs Bluetooth 4.0 or newer).'),
         null,
       ),
-      BluetoothStatus.off => (Icons.bluetooth_disabled, 'Bluetooth is off. Turn it on to pair.', null),
+      BluetoothStatus.off => (Icons.bluetooth_disabled, tr('Bluetooth is off. Turn it on to pair.'), null),
       BluetoothStatus.unauthorized => (
         Icons.bluetooth_disabled,
-        'Sidekick isn\'t allowed to use Bluetooth.',
-        TextButton(onPressed: bt!.requestPermission, child: const Text('Allow')),
+        tr('Sidekick isn\'t allowed to use Bluetooth.'),
+        TextButton(onPressed: bt!.requestPermission, child: Text(tr('Allow'))),
       ),
-      BluetoothStatus.starting => (Icons.bluetooth, 'Starting Bluetooth…', null),
+      BluetoothStatus.starting => (Icons.bluetooth, tr('Starting Bluetooth…'), null),
       BluetoothStatus.on => (
         Icons.bluetooth_connected,
         bt!.advertising
-            ? 'Other devices can find this one as "${state.name}".'
+            ? tr('Other devices can find this one as "{name}".', {'name': state.name})
             : bt.cannotBeFound
-            ? "Other devices can't find this one over Bluetooth (its Bluetooth can't announce itself), but it can find "
-                  'them: search from here, with Sidekick open on the other device.'
-            : 'This device can search, but can\'t be found. Search from here.',
+            ? tr(
+                'Other devices can\'t find this one over Bluetooth (its Bluetooth can\'t announce itself), but it can find them: search from here, with Sidekick open on the other device.',
+              )
+            : tr('This device can search, but can\'t be found. Search from here.'),
         null,
       ),
     };

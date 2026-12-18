@@ -6,6 +6,7 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// Photos and videos a phone receives go straight to Photos (iPhone) or the
 /// gallery (Android), like AirDrop: the native side moves them there
@@ -15,7 +16,7 @@ abstract final class Gallery {
   static bool get supported => Host.isIOS || Host.isAndroid;
 
   /// What the phone calls its library, for messages.
-  static String get name => Host.isIOS ? 'Photos' : 'the gallery';
+  static String get name => Host.isIOS ? tr('Photos') : tr('the gallery');
 
   // What each library can show. iPhone Photos can't play WebM or MKV.
   static const _photos = {'.jpg', '.jpeg', '.png', '.gif', '.heic', '.heif', '.webp', '.dng'};
@@ -37,7 +38,7 @@ abstract final class Gallery {
   /// where it is).
   static Future<({String? why, String? uri})> save(File file) async {
     final kind = kindOf(file.path, android: Host.isAndroid);
-    if (kind == null) return (why: 'not a photo or video', uri: null);
+    if (kind == null) return (why: tr('not a photo or video'), uri: null);
     try {
       final uri = await _channel.invokeMethod<String>('saveToGallery', {
         'path': file.path,
@@ -48,7 +49,7 @@ abstract final class Gallery {
     } on PlatformException catch (e) {
       return (why: e.message ?? e.code, uri: null);
     } on MissingPluginException {
-      return (why: 'not supported on this device', uri: null);
+      return (why: tr('not supported on this device'), uri: null);
     }
   }
 

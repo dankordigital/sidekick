@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../core/server.dart';
 import '../ui/widgets.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// Phones: a request that arrives while Sidekick isn't on screen shows a
 /// notification with Accept and Decline (`notifyOffer` on `sidekick/ios`
@@ -49,13 +50,13 @@ abstract final class OfferNotifications {
   static void show(TransferOffer offer) {
     if (!supported || WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) return;
     final files = offer.files;
-    final what = files.length == 1 ? files.first.name : '${files.length} files';
+    final what = files.length == 1 ? files.first.name : trn(files.length, '{n} file', '{n} files');
     final size = offer.totalBytes;
     _shown[offer.id] = offer;
     _call('notifyOffer', {
       'id': offer.id,
-      'title': '${offer.from.name} wants to send you $what',
-      'body': size > 0 ? '${files.length == 1 ? '1 file' : '${files.length} files'} · ${formatBytes(size)}' : what,
+      'title': tr('{name} wants to send you {what}', {'name': offer.from.name, 'what': what}),
+      'body': size > 0 ? '${trn(files.length, '{n} file', '{n} files')} · ${formatBytes(size)}' : what,
       'timeout': SidekickServer.offerTimeout.inMilliseconds,
     });
     unawaited(
@@ -74,14 +75,18 @@ abstract final class OfferNotifications {
             last = now;
             _call('offerProgress', {
               'id': offer.id,
-              'title': 'Receiving $what from ${offer.from.name}',
+              'title': tr('Receiving {what} from {name}', {'what': what, 'name': offer.from.name}),
               'done': bytes,
               'total': size,
             });
           },
           onDone: () {
             _shown.remove(offer.id);
-            _call('offerDone', {'id': offer.id, 'title': 'Received $what', 'body': 'From ${offer.from.name}'});
+            _call('offerDone', {
+              'id': offer.id,
+              'title': tr('Received {what}', {'what': what}),
+              'body': tr('From {name}', {'name': offer.from.name}),
+            });
           },
         );
       }),
@@ -91,7 +96,11 @@ abstract final class OfferNotifications {
   /// [from] pinged this phone while Sidekick isn't on screen.
   static void showPing(String from) {
     if (!supported || WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) return;
-    _call('offerDone', {'id': 'ping', 'title': 'Ping from $from', 'body': 'Open Sidekick to stop the sound'});
+    _call('offerDone', {
+      'id': 'ping',
+      'title': tr('Ping from {from}', {'from': from}),
+      'body': tr('Open Sidekick to stop the sound'),
+    });
   }
 
   /// [from] sent text or a link while Sidekick isn't on screen; the card

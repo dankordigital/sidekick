@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../core/history.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 
 /// Sidekick's home-screen widgets on iPhone and Android (4.0): a small one
@@ -72,7 +73,20 @@ class HomeWidgets {
         return online != 0 ? online : a.name.compareTo(b.name);
       });
     return {
-      'last': last == null ? null : {'name': last.name ?? 'A file', 'from': from, 'at': last.at.millisecondsSinceEpoch},
+      // The widgets' own words, in Sidekick's language.
+      'labels': {
+        'received': tr('Received'),
+        'ready': tr('Ready'),
+        'readyToReceive': tr('Ready to receive'),
+        'notReachable': tr('Not reachable'),
+        'send': tr('Send'),
+        'ping': tr('Ping'),
+        'from': tr('From {name}'),
+        'pairFirst': tr('Pair a device in Sidekick to see it here.'),
+      },
+      'last': last == null
+          ? null
+          : {'name': last.name ?? tr('A file'), 'from': from, 'at': last.at.millisecondsSinceEpoch},
       'devices': [
         for (final d in devices.take(3))
           {

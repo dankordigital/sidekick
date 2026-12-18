@@ -101,6 +101,35 @@ release. Keep this file for how things work now, not for history.
   - `widgets.dart` has the shared pieces: `PageFrame`, `SectionLabel` (with
     an icon), `IconTile` (tinted icon square for rows), `StatusPill`,
     `Entrance` (fade/slide-in cascade), `Radar` (searching), `GradientBadge`.
+- **Languages** (the owner's call, 18 Dec 2026: "all possible languages,
+  automatically by the system's language"): every text people see is
+  English in the code, wrapped in `tr('Send to {name}', {'name': n})`, or
+  `trn(count, '{n} file', '{n} files')` when it counts (`core/i18n.dart`,
+  pure Dart: core code and tests use it; nothing loaded = English). The
+  English is the key into `app/assets/l10n/<code>.json` (20 languages: ar cs
+  de es fr hi id it ja ko nl pl pt ru sv tr uk vi zh zh_Hant; plurals by CLDR
+  category, `one`/`few`/`many`/`other`…). `platform/language.dart`
+  `Language.load()` (first thing in `main`) picks the first of the system's
+  languages Sidekick speaks (`pickLanguage`: English first means English;
+  zh-TW/HK → zh_Hant) and follows changes (the app is rebuilt in it);
+  `Language.available` must list exactly the files (`test/i18n_test.dart`
+  checks that, placeholders and plural forms). Material's own words and
+  right-to-left (Arabic) come from Sidekick's delegates there. **A new text
+  goes through `tr`/`trn`** (never `'$e'`, never a sentence glued from
+  pieces: one key per sentence, `{placeholders}` for what changes); add its
+  translations with `python3 tool/i18n.py --todo pl` / `--add pl FILE`
+  (`python3 tool/i18n.py` lists what each language lacks; a missing one
+  shows English). Wire words (server answers, `has('…')` in errors.dart,
+  prefs keys) stay English. Native words: Android's notification channels
+  and buttons and the iPhone's Accept/Decline read `l10n.*` from the app's
+  preferences (written by `Language.load`), the home-screen widgets get
+  theirs in their data (`labels`). The OS lists: `CFBundleLocalizations`
+  (iOS, macOS Info.plist) and `res/xml/locales_config.xml` (Android 13+
+  per-app language) name the same languages; keep all three in step when
+  adding one. The bundled Inter is Latin only: Vietnamese uses the system's
+  font (`app_theme.dart`), other scripts fall back per letter. CI also runs
+  `sizes_test` in German (`--dart-define=SIDEKICK_LANG=de`, pictures in
+  `build/screenshots/sizes-de/`). The Windows installer is still English.
 - `app/lib/platform/`: per-OS glue (input, files, device names,
   secret storage, hotspot, and the sounds in `sound.dart`: PlaySound on
   Windows, `playSound` on the `sidekick/macos`, `sidekick/ios` and

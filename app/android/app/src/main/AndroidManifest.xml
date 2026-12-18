@@ -58,6 +58,7 @@
 
     <application
         android:label="Sidekick"
+        android:localeConfig="@xml/locales_config"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"

@@ -478,8 +478,18 @@ final class OfferNotifier: NSObject, UNUserNotificationCenterDelegate {
   func attach(_ channel: FlutterMethodChannel) {
     self.channel = channel
     center.delegate = self
-    let accept = UNNotificationAction(identifier: "accept", title: "Accept", options: [])
-    let decline = UNNotificationAction(identifier: "decline", title: "Decline", options: [.destructive])
+    setCategories()
+  }
+
+  /// Accept and Decline in Sidekick's language (Dart keeps the words in
+  /// `l10n.*`, platform/language.dart); set again before each request.
+  private func setCategories() {
+    func word(_ key: String, _ english: String) -> String {
+      UserDefaults.standard.string(forKey: "flutter.l10n.\(key)") ?? english
+    }
+    let accept = UNNotificationAction(identifier: "accept", title: word("accept", "Accept"), options: [])
+    let decline = UNNotificationAction(
+      identifier: "decline", title: word("decline", "Decline"), options: [.destructive])
     center.setNotificationCategories([
       UNNotificationCategory(identifier: "offer", actions: [accept, decline], intentIdentifiers: [], options: [])
     ])
@@ -499,6 +509,7 @@ final class OfferNotifier: NSObject, UNUserNotificationCenterDelegate {
   }
 
   func show(id: String, title: String, body: String) {
+    setCategories()
     post(id: id, title: title, body: body, category: "offer")
   }
 

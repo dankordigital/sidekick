@@ -26,23 +26,28 @@ object Notifications {
 
     private fun manager(context: Context) = context.getSystemService(NotificationManager::class.java)
 
+    /** [english] in Sidekick's language: Dart keeps the words in `l10n.*` (platform/language.dart). */
+    fun word(context: Context, key: String, english: String): String =
+        context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getString("flutter.l10n.$key", null) ?: english
+
+    /** Created, or renamed in the current language (Android keeps everything else as it was). */
     private fun channels(context: Context) {
         val nm = manager(context)
-        if (nm.getNotificationChannel(STATUS) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(STATUS, "Ready to receive", NotificationManager.IMPORTANCE_MIN).apply {
-                    description = "Shown while Sidekick runs in the background."
-                    setShowBadge(false)
-                },
-            )
-        }
-        if (nm.getNotificationChannel(REQUESTS) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(REQUESTS, "File requests", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "A device wants to send you files."
-                },
-            )
-        }
+        nm.createNotificationChannel(
+            NotificationChannel(
+                STATUS,
+                word(context, "readyToReceive", "Ready to receive"),
+                NotificationManager.IMPORTANCE_MIN,
+            ).apply {
+                description = word(context, "statusChannel", "Shown while Sidekick runs in the background.")
+                setShowBadge(false)
+            },
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(REQUESTS, word(context, "requests", "File requests"), NotificationManager.IMPORTANCE_HIGH)
+                .apply { description = word(context, "requestsChannel", "A device wants to send you files.") },
+        )
     }
 
     private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
@@ -57,7 +62,7 @@ object Notifications {
         return Notification.Builder(context, STATUS)
             .setSmallIcon(R.drawable.ic_stat_sidekick)
             .setContentTitle("Sidekick")
-            .setContentText("Ready to receive from your devices")
+            .setContentText(word(context, "readyBody", "Ready to receive from your devices"))
             .setContentIntent(openApp(context))
             .setOngoing(true)
             .setShowWhen(false)
@@ -91,8 +96,8 @@ object Notifications {
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setAutoCancel(true)
             .setTimeoutAfter(timeout)
-            .addAction(action(context, id, "decline", "Decline"))
-            .addAction(action(context, id, "accept", "Accept"))
+            .addAction(action(context, id, "decline", word(context, "decline", "Decline")))
+            .addAction(action(context, id, "accept", word(context, "accept", "Accept")))
             .build()
         manager(context).notify(idFor(id), n)
     }

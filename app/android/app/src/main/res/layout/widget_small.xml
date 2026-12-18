@@ -29,6 +29,7 @@
         android:visibility="gone">
 
         <TextView
+            android:id="@+id/widget_received_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Received"
@@ -69,6 +70,7 @@
             android:textSize="12sp" />
 
         <TextView
+            android:id="@+id/widget_ready_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ready to receive"

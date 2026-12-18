@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/text_message.dart';
 import '../platform/desktop_notify.dart';
@@ -36,8 +37,8 @@ Future<void> openReceivedLink(BuildContext context, Uri link) async {
   if (!opened && context.mounted) {
     showError(
       context,
-      'No app on this device opened it. Copy the link instead and paste it into your browser.',
-      title: "Couldn't open the link",
+      tr('No app on this device opened it. Copy the link instead and paste it into your browser.'),
+      title: tr('Couldn\'t open the link'),
     );
   }
 }
@@ -83,8 +84,8 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
       if (mounted) {
         showError(
           context,
-          "This device didn't let Sidekick use the clipboard. Try Open instead.",
-          title: "Couldn't copy it",
+          tr('This device didn\'t let Sidekick use the clipboard. Try Open instead.'),
+          title: tr('Couldn\'t copy it'),
         );
       }
       return;
@@ -101,7 +102,7 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
   Widget build(BuildContext context) {
     final link = message.link;
     final onlyLink = isOnlyLink(message.text);
-    final copyLabel = _copied ? 'Copied' : (onlyLink ? 'Copy link' : 'Copy text');
+    final copyLabel = _copied ? tr('Copied') : (onlyLink ? tr('Copy link') : tr('Copy text'));
     final copyIcon = _copied ? Icons.check_rounded : Icons.copy_rounded;
     final body = _body(link, onlyLink);
     final buttons = _buttons(link, copyLabel, copyIcon);
@@ -157,7 +158,9 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
           child: Semantics(
             header: true,
             child: Text(
-              '${message.from.name} sent ${onlyLink ? 'a link' : 'a note'}',
+              onlyLink
+                  ? tr('{name} sent a link', {'name': message.from.name})
+                  : tr('{name} sent a note', {'name': message.from.name}),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19, fontWeight: FontWeight.w600),
@@ -166,7 +169,7 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
         ),
         const SizedBox(width: 4),
         IconButton(
-          tooltip: 'Close',
+          tooltip: tr('Close'),
           onPressed: () => Navigator.of(context).pop(false),
           icon: const Icon(Icons.close_rounded),
           color: scheme.onSurfaceVariant,
@@ -180,7 +183,7 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: 'Link to ${linkSite(link)}',
+      label: tr('Link to {linkSite}', {'linkSite': linkSite(link)}),
       child: Container(
         padding: framed ? const EdgeInsets.fromLTRB(12, 12, 14, 12) : EdgeInsets.zero,
         decoration: framed
@@ -283,7 +286,7 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
         : FilledButton(
             onPressed: _open,
             style: FilledButton.styleFrom(minimumSize: size),
-            child: label(Icons.open_in_new_rounded, 'Open link'),
+            child: label(Icons.open_in_new_rounded, tr('Open link')),
           );
     return _layout(main: open ?? copy, second: open == null ? null : copy);
   }
@@ -320,7 +323,11 @@ class _ReceivedTextDialogState extends State<ReceivedTextDialog> {
 /// Asks what text or link to send to [d] (the clipboard's text one tap away
 /// with Paste), then sends it.
 Future<void> askAndSendText(BuildContext context, AppState state, PairedDevice d) async {
-  final text = await askForText(context, title: 'Send text or a link to ${d.name}', action: 'Send');
+  final text = await askForText(
+    context,
+    title: tr('Send text or a link to {name}', {'name': d.name}),
+    action: tr('Send'),
+  );
   if (text != null && text.trim().isNotEmpty) await state.sendText(d, text.trim());
 }
 
@@ -336,22 +343,26 @@ Future<String?> readClipboard(BuildContext context) async {
       showError(
         context,
         Host.isIOS || Host.isAndroid
-            ? "Sidekick isn't allowed to read the clipboard here. Tap and hold in the text box, then tap Paste."
-            : "Sidekick isn't allowed to read the clipboard here. Click in the text box and press "
-                  "${Host.isMacOS ? '⌘V' : 'Ctrl+V'} instead.",
-        title: "Can't read the clipboard",
+            ? tr('Sidekick isn\'t allowed to read the clipboard here. Tap and hold in the text box, then tap Paste.')
+            : tr(
+                'Sidekick isn\'t allowed to read the clipboard here. Click in the text box and press {keys} instead.',
+                {'keys': Host.isMacOS ? '⌘V' : 'Ctrl+V'},
+              ),
+        title: tr('Can\'t read the clipboard'),
       );
     }
     return null;
   }
 }
 
-Future<String?> askForText(BuildContext context, {String title = 'Send text or a link', String action = 'Add'}) {
+Future<String?> askForText(BuildContext context, {String? title, String? action}) {
+  title ??= tr('Send text or a link');
+  action ??= tr('Add');
   final controller = TextEditingController();
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(title),
+      title: Text(title!),
       content: SizedBox(
         width: 420,
         child: TextField(
@@ -359,7 +370,7 @@ Future<String?> askForText(BuildContext context, {String title = 'Send text or a
           autofocus: true,
           minLines: 4,
           maxLines: 10,
-          decoration: const InputDecoration(hintText: 'Type or paste a link or a note', border: OutlineInputBorder()),
+          decoration: InputDecoration(hintText: tr('Type or paste a link or a note'), border: OutlineInputBorder()),
         ),
       ),
       actions: [
@@ -380,10 +391,10 @@ Future<String?> askForText(BuildContext context, {String title = 'Send text or a
                   );
           },
           icon: const Icon(Icons.content_paste_rounded, size: 18),
-          label: const Text('Paste'),
+          label: Text(tr('Paste')),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(action)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(action!)),
       ],
     ),
   ).whenComplete(controller.dispose);

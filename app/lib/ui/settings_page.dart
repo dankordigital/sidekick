@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../platform/android.dart';
 import '../core/bluetooth.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../platform/app_icon.dart';
 import '../platform/autoload.dart';
@@ -46,10 +47,10 @@ class _SettingsPageState extends State<SettingsPage> {
         dir = await pick(context);
       } else {
         await prepareFilePicker();
-        dir = await FilePicker.getDirectoryPath(dialogTitle: 'Save received files to…');
+        dir = await FilePicker.getDirectoryPath(dialogTitle: tr('Save received files to…'));
       }
     } catch (e) {
-      if (mounted) showError(context, e, title: "Couldn't open the folder picker");
+      if (mounted) showError(context, e, title: tr('Couldn\'t open the folder picker'));
       return;
     }
     if (dir == null) return;
@@ -62,17 +63,17 @@ class _SettingsPageState extends State<SettingsPage> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename this device'),
+        title: Text(tr('Rename this device')),
         content: TextField(
           controller: _name,
           autofocus: true,
           maxLength: 40,
-          decoration: const InputDecoration(helperText: 'What your other devices see'),
+          decoration: InputDecoration(helperText: tr('What your other devices see')),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, _name.text), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, _name.text), child: Text(tr('Save'))),
         ],
       ),
     );
@@ -83,7 +84,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String get _saveTo {
     final dir = _receiveDir;
     if (dir == null) return '…';
-    if (hostIsIOS) return 'Files › Sidekick';
+    if (hostIsIOS) return tr('Files › Sidekick');
     final parts = dir.split(RegExp(r'[\\/]')).where((p) => p.isNotEmpty).toList();
     return parts.length < 2 ? dir : '${parts[parts.length - 2]} › ${parts.last}';
   }
@@ -103,7 +104,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const KTitle('Settings'),
+                    KTitle(tr('Settings')),
                     const SizedBox(height: 18),
                     // This device: its name, and Rename.
                     KPanel(
@@ -126,8 +127,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                       style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: K.text),
                                     ),
                                     const SizedBox(height: 2),
-                                    const Text(
-                                      'Visible to nearby devices',
+                                    Text(
+                                      tr('Visible to nearby devices'),
                                       style: TextStyle(fontSize: 12.5, color: K.ok),
                                     ),
                                   ],
@@ -136,20 +137,20 @@ class _SettingsPageState extends State<SettingsPage> {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          KPill('Rename', style: KPillStyle.outline, onPressed: _rename),
+                          KPill(tr('Rename'), style: KPillStyle.outline, onPressed: _rename),
                         ],
                       ),
                     ),
-                    _label('Receiving'),
+                    _label(tr('Receiving')),
                     KPanel(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Column(
                         children: [
-                          const _Row(title: 'Quick save', header: true),
+                          _Row(title: tr('Quick save'), header: true),
                           for (final (value, label) in [
-                            (QuickSave.off, 'Everyone asks'),
-                            (QuickSave.favourites, 'Favorites'),
-                            (QuickSave.on, 'No one asks'),
+                            (QuickSave.off, tr('Everyone asks')),
+                            (QuickSave.favourites, tr('Favorites')),
+                            (QuickSave.on, tr('No one asks')),
                           ])
                             _Row(
                               title: label,
@@ -162,7 +163,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ),
                           _Row(
-                            title: 'Save to',
+                            title: tr('Save to'),
                             onTap: _pickReceiveDir,
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -189,62 +190,68 @@ class _SettingsPageState extends State<SettingsPage> {
                         hostIsIOS ||
                         AutoLoad.supported ||
                         !hostIsComputer) ...[
-                      _label('Connections'),
+                      _label(tr('Connections')),
                       KPanel(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Column(
                           children: [
                             if (AppState.bluetoothSupported)
                               _Switch(
-                                'Bluetooth',
+                                tr('Bluetooth'),
                                 state.bluetoothOn,
                                 state.setBluetooth,
-                                detail: state.bluetoothOn ? 'Used only when a device has no Wi-Fi' : null,
+                                detail: state.bluetoothOn ? tr('Used only when a device has no Wi-Fi') : null,
                               ),
                             if (hostIsAndroid || hostIsIOS)
-                              _Switch('Keep running in the background', state.keepRunning, state.setKeepRunning),
+                              _Switch(tr('Keep running in the background'), state.keepRunning, state.setKeepRunning),
                             if (hostIsAndroid && state.keepRunning) const _AndroidBatteryRow(),
                             if (AutoLoad.supported)
                               _Switch(
-                                'Open when you log in',
+                                tr('Open when you log in'),
                                 state.autoLoad,
                                 state.setAutoLoad,
-                                detail: 'Straight to the ${hostIsMacOS ? 'menu bar' : 'tray'}',
+                                detail: hostIsMacOS ? tr('Straight to the menu bar') : tr('Straight to the tray'),
                               ),
                             if (!hostIsComputer)
-                              _Switch('Send screenshots to computers', state.sendScreenshots, state.setSendScreenshots),
+                              _Switch(
+                                tr('Send screenshots to computers'),
+                                state.sendScreenshots,
+                                state.setSendScreenshots,
+                              ),
                             if (hostIsAndroid)
                               _Switch(
-                                'Send verification codes to computers',
+                                tr('Send verification codes to computers'),
                                 state.relayNotifications,
                                 state.setRelayNotifications,
-                                detail: 'Only the code, never the message',
+                                detail: tr('Only the code, never the message'),
                               ),
                             if (state.bluetoothOn) ?_bluetoothDetails(),
                           ],
                         ),
                       ),
                     ],
-                    _label('Updates'),
+                    _label(tr('Updates')),
                     KPanel(
                       child: Column(
                         children: [
                           _Switch(
-                            'Update automatically',
+                            tr('Update automatically'),
                             state.autoUpdate,
                             state.setAutoUpdate,
                             detail: state.updateStatus.isNotEmpty
                                 ? state.updateStatus
                                 : state.appVersion.isEmpty
-                                ? 'New versions install by themselves'
-                                : 'Sidekick ${state.appVersion} · new versions install by themselves',
+                                ? tr('New versions install by themselves')
+                                : tr('Sidekick {version} · new versions install by themselves', {
+                                    'version': state.appVersion,
+                                  }),
                           ),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: KPill(
-                                'Check for updates',
+                                tr('Check for updates'),
                                 style: KPillStyle.dark,
                                 small: true,
                                 onPressed: () => state.checkForUpdates(byHand: true),
@@ -254,7 +261,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ],
                       ),
                     ),
-                    _label('App icon'),
+                    _label(tr('App icon')),
                     KPanel(
                       padding: const EdgeInsets.all(14),
                       child: Wrap(
@@ -270,32 +277,32 @@ class _SettingsPageState extends State<SettingsPage> {
                         ],
                       ),
                     ),
-                    _label('Sound'),
+                    _label(tr('Sound')),
                     KPanel(
                       padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: _Switch('Play sounds', state.sound, state.setSound),
+                      child: _Switch(tr('Play sounds'), state.sound, state.setSound),
                     ),
                     if (hostIsAndroid || hostIsMacOS) ...[
-                      _label('Permissions'),
+                      _label(tr('Permissions')),
                       KPanel(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Column(children: hostIsAndroid ? _androidPermissions() : [const MacAccessibilityRow()]),
                       ),
                     ],
-                    _label('Paired devices can'),
+                    _label(tr('Paired devices can')),
                     KPanel(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Column(
                         children: [
                           _Switch(
-                            'Browse and download files',
+                            tr('Browse and download files'),
                             perms.files,
                             (v) => state.setPermissions(perms.copyWith(files: v)),
                           ),
                           // iOS never lets another device control an iPhone.
                           if (!hostIsIOS)
                             _Switch(
-                              'Control mouse and keyboard',
+                              tr('Control mouse and keyboard'),
                               perms.input,
                               (v) => state.setPermissions(perms.copyWith(input: v)),
                             ),
@@ -303,7 +310,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                     if (state.paired.isNotEmpty) ...[
-                      _label('Security codes'),
+                      _label(tr('Security codes')),
                       KPanel(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Column(
@@ -318,25 +325,28 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ],
-                    _label('Privacy'),
+                    _label(tr('Privacy')),
                     KPanel(
                       padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const KSub('End-to-end encrypted.\nNo account, cloud or tracking.'),
+                          KSub(tr('End-to-end encrypted.\nNo account, cloud or tracking.')),
                           const SizedBox(height: 10),
                           KSub(
                             state.secrets.secure
-                                ? 'Pairing keys stay on this device, in ${switch (hostOS) {
-                                    'ios' => 'the Keychain',
-                                    'macos' => 'a file only your Mac account can read',
-                                    'android' => 'the Android Keystore',
-                                    'windows' => 'Windows-protected storage',
-                                    _ => 'the system keyring',
-                                  }}.'
-                                : "Pairing keys are kept in Sidekick's settings: this device's secure storage "
-                                      "didn't work.",
+                                ? switch (hostOS) {
+                                    'ios' => tr('Pairing keys stay on this device, in the Keychain.'),
+                                    'macos' => tr(
+                                      'Pairing keys stay on this device, in a file only your Mac account can read.',
+                                    ),
+                                    'android' => tr('Pairing keys stay on this device, in the Android Keystore.'),
+                                    'windows' => tr('Pairing keys stay on this device, in Windows-protected storage.'),
+                                    _ => tr('Pairing keys stay on this device, in the system keyring.'),
+                                  }
+                                : tr(
+                                    'Pairing keys are kept in Sidekick\'s settings: this device\'s secure storage didn\'t work.',
+                                  ),
                             size: 12.5,
                           ),
                         ],
@@ -348,7 +358,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         [
                           state.appVersion.isEmpty ? 'Sidekick' : 'Sidekick ${state.appVersion}',
                           'ID ${state.id.substring(0, state.id.length.clamp(0, 8))}',
-                          'port ${state.me.port}',
+                          tr('port {port}', {'port': state.me.port}),
                         ].join(' · '),
                         style: const TextStyle(fontSize: 12, color: K.faint),
                       ),
@@ -372,17 +382,17 @@ class _SettingsPageState extends State<SettingsPage> {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
-        title: const Text(
-          'Bluetooth details',
+        title: Text(
+          tr('Bluetooth details'),
           style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w400, color: K.text),
         ),
         subtitle: Text(switch (bt.status) {
           _ when bt.problem != null => bt.problem!,
-          BluetoothStatus.on => bt.advertising ? 'On · visible to other devices' : 'On',
-          BluetoothStatus.off => 'Bluetooth is off on this device',
-          BluetoothStatus.unauthorized => "Sidekick isn't allowed to use Bluetooth",
-          BluetoothStatus.unsupported => "This device's Bluetooth is too old (needs 4.0 or newer)",
-          BluetoothStatus.starting => 'Starting…',
+          BluetoothStatus.on => bt.advertising ? tr('On · visible to other devices') : tr('On'),
+          BluetoothStatus.off => tr('Bluetooth is off on this device'),
+          BluetoothStatus.unauthorized => tr('Sidekick isn\'t allowed to use Bluetooth'),
+          BluetoothStatus.unsupported => tr('This device\'s Bluetooth is too old (needs 4.0 or newer)'),
+          BluetoothStatus.starting => tr('Starting…'),
         }, style: const TextStyle(fontSize: 12.5, color: K.muted)),
         tilePadding: const EdgeInsets.symmetric(horizontal: 16),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -393,9 +403,9 @@ class _SettingsPageState extends State<SettingsPage> {
             runSpacing: 8,
             children: [
               if (bt.status == BluetoothStatus.unauthorized)
-                KPill('Allow', small: true, onPressed: bt.requestPermission),
+                KPill(tr('Allow'), small: true, onPressed: bt.requestPermission),
               KPill(
-                bt.scanning ? 'Searching…' : 'Search now',
+                bt.scanning ? tr('Searching…') : tr('Search now'),
                 small: true,
                 style: KPillStyle.dark,
                 onPressed: bt.scanning || !bt.canScan ? null : state.scanBluetoothNow,
@@ -403,16 +413,16 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           const SizedBox(height: 12),
-          const KLabel('Seen over Bluetooth'),
+          KLabel(tr('Seen over Bluetooth')),
           const SizedBox(height: 4),
-          if (state.bluetoothSightings.isEmpty) const KSub('Nothing yet', size: 13),
+          if (state.bluetoothSightings.isEmpty) KSub(tr('Nothing yet'), size: 13),
           for (final s in state.bluetoothSightings)
             KSub('${s.info.name} (${s.info.platform.name}), ${_ago(s.seen)}', size: 13),
           const SizedBox(height: 12),
-          const KLabel('Bluetooth log'),
+          KLabel(tr('Bluetooth log')),
           const SizedBox(height: 4),
           SelectableText(
-            bt.log.isEmpty ? 'Nothing yet' : bt.log.reversed.take(25).join('\n'),
+            bt.log.isEmpty ? tr('Nothing yet') : bt.log.reversed.take(25).join('\n'),
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: K.muted),
           ),
         ],
@@ -428,7 +438,7 @@ extension on _SettingsPageState {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.verified_user_rounded),
-        title: Text('Security code for ${d.name}'),
+        title: Text(tr('Security code for {name}', {'name': d.name})),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -440,12 +450,14 @@ extension on _SettingsPageState {
             ),
             const SizedBox(height: 16),
             Text(
-              'On ${d.name}, open Sidekick → Settings → Paired devices and tap ${state.name}. If both show the same '
-              'code, your connection is private: nobody is in between.',
+              tr(
+                'On {name}, open Sidekick → Settings → Paired devices and tap {name2}. If both show the same code, your connection is private: nobody is in between.',
+                {'name': d.name, 'name2': state.name},
+              ),
             ),
           ],
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))],
       ),
     );
   }
@@ -494,13 +506,13 @@ class _AndroidBatteryRowState extends State<_AndroidBatteryRow> {
         ok ? Icons.battery_full_rounded : Icons.battery_alert_rounded,
         tone: ok ? TileTone.primary : TileTone.error,
       ),
-      title: const Text('Battery'),
+      title: Text(tr('Battery')),
       subtitle: Text(
-        ok ? 'Unrestricted: Android leaves Sidekick running' : 'Android may stop Sidekick to save battery',
+        ok ? tr('Unrestricted: Android leaves Sidekick running') : tr('Android may stop Sidekick to save battery'),
       ),
       trailing: ok
           ? null
-          : FilledButton.tonal(onPressed: AndroidBackground.requestBatteryUnrestricted, child: const Text('Allow')),
+          : FilledButton.tonal(onPressed: AndroidBackground.requestBatteryUnrestricted, child: Text(tr('Allow'))),
     );
   }
 }
@@ -568,7 +580,7 @@ class _IconChoice extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${AppIcon.label(name)} icon',
+      label: tr('{name} icon', {'name': AppIcon.label(name)}),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -623,7 +635,7 @@ class _Switch extends StatelessWidget {
 
 String _ago(DateTime t) {
   final d = DateTime.now().difference(t);
-  if (d.inSeconds < 60) return '${d.inSeconds} s ago';
-  if (d.inMinutes < 60) return '${d.inMinutes} min ago';
-  return '${d.inHours} h ago';
+  if (d.inSeconds < 60) return tr('{seconds} s ago', {'seconds': d.inSeconds});
+  if (d.inMinutes < 60) return tr('{minutes} min ago', {'minutes': d.inMinutes});
+  return tr('{hours} h ago', {'hours': d.inHours});
 }

@@ -107,6 +107,8 @@ flutter:
     # Settings → App icon (tool/make_icons.py): the choices, the Mac's
     # Dock and the Windows window icons.
     - assets/icons/
+    # The app in other languages (lib/core/i18n.dart, tool/i18n.py).
+    - assets/l10n/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import '../core/models.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// A private Wi-Fi network one device opens for another, AirDrop style:
 /// Bluetooth carries the name and password, then files and remote control
@@ -54,7 +55,7 @@ class DirectLinkException implements Exception {
 /// This iPhone can't join a network by itself (the app has no permission
 /// to): the user joins [credentials] in Settings → Wi-Fi.
 class JoinByHand extends DirectLinkException {
-  JoinByHand(this.credentials) : super('Join ${credentials.ssid} in Settings → Wi-Fi.');
+  JoinByHand(this.credentials) : super(tr('Join {ssid} in Settings → Wi-Fi.', {'ssid': credentials.ssid}));
   final HotspotCredentials credentials;
 }
 

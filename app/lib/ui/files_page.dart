@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../app_state.dart';
 import '../core/errors.dart';
 import '../core/crypto.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../platform/gallery.dart';
 import 'widgets.dart';
@@ -21,7 +22,7 @@ class FilesPage extends StatelessWidget {
     listenable: state,
     builder: (context, _) => DeviceGate(
       state: state,
-      feature: 'the file browser',
+      feature: tr('the file browser'),
       icon: Icons.folder_open_outlined,
       onGoToDevices: onGoToDevices,
       // Keyed by device so switching devices starts a fresh browser.
@@ -122,7 +123,7 @@ class _BrowserState extends State<_Browser> {
   }
 
   Future<void> _pickAndUpload() async {
-    await _send(await pickFilesToSend(context, title: 'Upload to ${widget.device.name}'));
+    await _send(await pickFilesToSend(context, title: tr('Upload to {name}', {'name': widget.device.name})));
   }
 
   @override
@@ -130,26 +131,28 @@ class _BrowserState extends State<_Browser> {
     final scheme = Theme.of(context).colorScheme;
     final visible = _showHidden ? _entries : _entries.where((e) => !e.name.startsWith('.')).toList();
     return PageFrame(
-      title: 'Files',
-      subtitle: _online ? 'On ${widget.device.name}. Drop files here to send them.' : widget.device.name,
+      title: tr('Files'),
+      subtitle: _online
+          ? tr('On {name}. Drop files here to send them.', {'name': widget.device.name})
+          : widget.device.name,
       scroll: false,
       actions: [
         DevicePicker(state: widget.state),
         const SizedBox(width: 8),
         if (_online) ...[
           IconButton(
-            tooltip: _showHidden ? 'Hide hidden files' : 'Show hidden files',
+            tooltip: _showHidden ? tr('Hide hidden files') : tr('Show hidden files'),
             onPressed: () => setState(() => _showHidden = !_showHidden),
             icon: Icon(_showHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
           ),
-          IconButton(tooltip: 'Refresh', onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
+          IconButton(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
         ],
         if (_current != null && _online) ...[
           const SizedBox(width: 4),
           FilledButton.icon(
             onPressed: _pickAndUpload,
             icon: const Icon(Icons.upload_rounded),
-            label: const Text('Upload here'),
+            label: Text(tr('Upload here')),
           ),
         ],
       ],
@@ -202,20 +205,20 @@ class _BrowserState extends State<_Browser> {
   }
 
   Widget _buildList(List<RemoteEntry> entries) {
-    if (_loading) return const Loading(label: 'Opening folder…');
+    if (_loading) return Loading(label: tr('Opening folder…'));
     if (_error != null) {
       return EmptyState(
         icon: Icons.folder_off_outlined,
-        title: "Couldn't open this folder",
+        title: tr('Couldn\'t open this folder'),
         message: _error!,
-        action: FilledButton.tonal(onPressed: _load, child: const Text('Try again')),
+        action: FilledButton.tonal(onPressed: _load, child: Text(tr('Try again'))),
       );
     }
     if (entries.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.folder_off_outlined,
-        title: 'This folder is empty',
-        message: 'Drag files here to upload them.',
+        title: tr('This folder is empty'),
+        message: tr('Drag files here to upload them.'),
       );
     }
     final scheme = Theme.of(context).colorScheme;
@@ -246,7 +249,7 @@ class _BrowserState extends State<_Browser> {
           trailing: e.isDir
               ? const Icon(Icons.chevron_right_rounded)
               : IconButton(
-                  tooltip: 'Download',
+                  tooltip: tr('Download'),
                   icon: const Icon(Icons.download_rounded),
                   onPressed: () => widget.state.download(widget.device, e),
                 ),
@@ -313,7 +316,7 @@ class _Breadcrumbs extends StatelessWidget {
     ];
     return Row(
       children: [
-        IconButton(tooltip: 'Up', onPressed: onUp, icon: const Icon(Icons.arrow_upward)),
+        IconButton(tooltip: tr('Up'), onPressed: onUp, icon: const Icon(Icons.arrow_upward)),
         Expanded(
           // Reversed so long paths show their end; min width keeps short
           // paths left-aligned.
@@ -372,9 +375,9 @@ class _Transfers extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text('Transfers', style: Theme.of(context).textTheme.titleSmall),
+                  Text(tr('Transfers'), style: Theme.of(context).textTheme.titleSmall),
                   const Spacer(),
-                  TextButton(onPressed: state.clearFinishedTransfers, child: const Text('Clear finished')),
+                  TextButton(onPressed: state.clearFinishedTransfers, child: Text(tr('Clear finished'))),
                 ],
               ),
               for (final t in transfers)
@@ -411,18 +414,18 @@ class _Transfers extends StatelessWidget {
                                 ),
                                 if (t.reconnecting)
                                   Text(
-                                    'Reconnecting to ${t.deviceName}…',
+                                    tr('Reconnecting to {deviceName}…', {'deviceName': t.deviceName}),
                                     style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                                   ),
                               ] else
                                 Text(
                                   t.state == TransferState.failed
-                                      ? t.error ?? "Didn't finish"
+                                      ? t.error ?? tr('Didn\'t finish')
                                       : '${t.upload
-                                            ? 'Sent to'
+                                            ? tr('Sent to')
                                             : t.received
-                                            ? 'Received from'
-                                            : 'Saved from'} ${t.deviceName} · ${formatBytes(t.total)}${t.inGallery ? ' · in ${Gallery.name}' : ''}',
+                                            ? tr('Received from')
+                                            : tr('Saved from')} ${t.deviceName} · ${formatBytes(t.total)}${t.inGallery ? tr(' · in {name}', {'name': Gallery.name}) : ''}',
                                   style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                                 ),
                               if (t.security case final security?)
@@ -443,7 +446,7 @@ class _Transfers extends StatelessWidget {
                         // Photos / the gallery for photos and videos on a phone).
                         if (t.inGallery)
                           IconButton(
-                            tooltip: 'Open in ${Gallery.name}',
+                            tooltip: tr('Open in {name}', {'name': Gallery.name}),
                             icon: const Icon(Icons.photo_library_outlined, size: 20),
                             onPressed: () => Gallery.open(t.galleryUri),
                           )
@@ -476,39 +479,43 @@ void showTransferSecurity(BuildContext context, AppState state, Transfer t) {
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.lock_outline),
-      title: Text(security.bluetooth ? 'Encrypted over Bluetooth' : 'Encrypted over Wi-Fi'),
+      title: Text(security.bluetooth ? tr('Encrypted over Bluetooth') : tr('Encrypted over Wi-Fi')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             security.bluetooth
-                ? '"${t.name}" was cut into pieces and every piece was locked with a key that only ${t.deviceName} '
-                      'and this device have (made when you paired them). Each piece is checked when it arrives, so '
-                      'nobody could read or change it on the way.'
-                : '"${t.name}" traveled encrypted, the way banks and secure websites protect your data. Before '
-                      'sending anything, Sidekick checked it was really talking to ${t.deviceName}, the device you '
-                      'paired with.',
+                ? tr(
+                    '"{name}" was cut into pieces and every piece was locked with a key that only {deviceName} and this device have (made when you paired them). Each piece is checked when it arrives, so nobody could read or change it on the way.',
+                    {'name': t.name, 'deviceName': t.deviceName},
+                  )
+                : tr(
+                    '"{name}" traveled encrypted, the way banks and secure websites protect your data. Before sending anything, Sidekick checked it was really talking to {deviceName}, the device you paired with.',
+                    {'name': t.name, 'deviceName': t.deviceName},
+                  ),
           ),
           if (cert != null) ...[
             const SizedBox(height: 12),
-            Text("${t.deviceName}'s ID", style: Theme.of(context).textTheme.titleSmall),
+            Text(tr('{deviceName}\'s ID', {'deviceName': t.deviceName}), style: Theme.of(context).textTheme.titleSmall),
             SelectableText('${grouped(cert)}…', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
           ],
           if (code != null) ...[
             const SizedBox(height: 12),
-            Text('Security code', style: Theme.of(context).textTheme.titleSmall),
+            Text(tr('Security code'), style: Theme.of(context).textTheme.titleSmall),
             Text(code, style: Theme.of(context).textTheme.titleLarge?.copyWith(letterSpacing: 2)),
             const SizedBox(height: 4),
             Text(
-              'Matches the code ${t.deviceName} shows for this device (Settings → Paired devices)? Then nobody '
-              'could read this file on the way.',
+              tr(
+                'Matches the code {deviceName} shows for this device (Settings → Paired devices)? Then nobody could read this file on the way.',
+                {'deviceName': t.deviceName},
+              ),
               style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))],
     ),
   );
 }

@@ -13,6 +13,7 @@ import '../platform/system_settings.dart';
 import 'devices_page.dart';
 import 'direct_wifi.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 IconData platformIcon(DevicePlatform platform) => switch (platform) {
   DevicePlatform.windows => Icons.desktop_windows_outlined,
@@ -36,9 +37,9 @@ String formatBytes(int bytes) {
 
 /// "5 s left", "2 min left", "1 h 5 min left".
 String formatTimeLeft(Duration d) {
-  if (d.inSeconds < 60) return '${d.inSeconds} s left';
-  if (d.inMinutes < 60) return '${(d.inSeconds / 60).ceil()} min left';
-  return '${d.inHours} h ${d.inMinutes.remainder(60)} min left';
+  if (d.inSeconds < 60) return tr('{seconds} s left', {'seconds': d.inSeconds});
+  if (d.inMinutes < 60) return tr('{minutes} min left', {'minutes': (d.inSeconds / 60).ceil()});
+  return tr('{hours} h {minutes} min left', {'hours': d.inHours, 'minutes': d.inMinutes.remainder(60)});
 }
 
 String formatDuration(Duration d) {
@@ -454,7 +455,7 @@ class _LoadingState extends State<Loading> {
       opacity: _shown ? 1 : 0,
       duration: const Duration(milliseconds: 200),
       child: Semantics(
-        label: widget.label ?? 'Loading',
+        label: widget.label ?? tr('Loading'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -539,15 +540,17 @@ class DeviceGate extends StatelessWidget {
     if (device == null) {
       return EmptyState(
         icon: icon,
-        title: 'Pair a device first',
-        message:
-            'Install Sidekick on your phone or another computer, then pair with it on the Devices tab to use $feature.',
+        title: tr('Pair a device first'),
+        message: tr(
+          'Install Sidekick on your phone or another computer, then pair with it on the Devices tab to use {feature}.',
+          {'feature': feature},
+        ),
         action: onGoToDevices == null
             ? null
             : FilledButton.tonalIcon(
                 onPressed: onGoToDevices,
                 icon: const Icon(Icons.devices_outlined),
-                label: const Text('Go to Devices'),
+                label: Text(tr('Go to Devices')),
               ),
       );
     }
@@ -632,15 +635,15 @@ class OfflineBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 connecting
-                    ? 'Setting up a direct Wi-Fi link with ${device.name}…'
+                    ? tr('Setting up a direct Wi-Fi link with {name}…', {'name': device.name})
                     : direct
-                    ? 'Over Bluetooth (no shared Wi-Fi). Big files and Remote switch to direct Wi-Fi by themselves.'
-                    : 'Over Bluetooth (no shared Wi-Fi): files are slower, and Remote needs Wi-Fi.',
+                    ? tr('Over Bluetooth (no shared Wi-Fi). Big files and Remote switch to direct Wi-Fi by themselves.')
+                    : tr('Over Bluetooth (no shared Wi-Fi): files are slower, and Remote needs Wi-Fi.'),
                 style: TextStyle(color: scheme.onSecondaryContainer),
               ),
             ),
             if (direct && !connecting)
-              TextButton(onPressed: () => state.connectDirect(device), child: const Text('Use Wi-Fi')),
+              TextButton(onPressed: () => state.connectDirect(device), child: Text(tr('Use Wi-Fi'))),
           ],
         ),
       );
@@ -652,10 +655,10 @@ class OfflineBanner extends StatelessWidget {
 /// "just now", "4 min ago", "2 h ago", "3 days ago".
 String formatAgo(DateTime t) {
   final d = DateTime.now().difference(t);
-  if (d.inSeconds < 60) return 'just now';
-  if (d.inMinutes < 60) return '${d.inMinutes} min ago';
-  if (d.inHours < 24) return '${d.inHours} h ago';
-  return d.inDays == 1 ? 'yesterday' : '${d.inDays} days ago';
+  if (d.inSeconds < 60) return tr('just now');
+  if (d.inMinutes < 60) return tr('{minutes} min ago', {'minutes': d.inMinutes});
+  if (d.inHours < 24) return tr('{hours} h ago', {'hours': d.inHours});
+  return d.inDays == 1 ? tr('yesterday') : trn(d.inDays, '{n} day ago', '{n} days ago');
 }
 
 /// What Files and Remote show while [device] can't be reached: one calm
@@ -697,9 +700,9 @@ class _UnreachableDeviceState extends State<UnreachableDevice> {
     final noWifi = !state.wifiConnected;
     final offerBluetooth = AppState.bluetoothSupported && !state.bluetoothOn;
     final tips = [
-      'Open Sidekick on ${d.name}',
-      if (noWifi) 'Connect this device to Wi-Fi' else 'Put both on the same Wi-Fi',
-      if (offerBluetooth) 'No shared Wi-Fi? Find nearby connects them directly',
+      tr('Open Sidekick on {name}', {'name': d.name}),
+      if (noWifi) tr('Connect this device to Wi-Fi') else tr('Put both on the same Wi-Fi'),
+      if (offerBluetooth) tr('No shared Wi-Fi? Find nearby connects them directly'),
     ];
     return Center(
       child: SingleChildScrollView(
@@ -721,13 +724,15 @@ class _UnreachableDeviceState extends State<UnreachableDevice> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  looking ? 'Looking for ${d.name}…' : "Can't reach ${d.name}",
+                  looking ? tr('Looking for {name}…', {'name': d.name}) : tr('Can\'t reach {name}', {'name': d.name}),
                   style: text.titleLarge,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  seen == null ? 'Not seen since Sidekick started' : 'Last seen ${formatAgo(seen)}',
+                  seen == null
+                      ? tr('Not seen since Sidekick started')
+                      : tr('Last seen {seen}', {'seen': formatAgo(seen)}),
                   style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
@@ -751,13 +756,13 @@ class _UnreachableDeviceState extends State<UnreachableDevice> {
                     FilledButton.icon(
                       onPressed: looking ? null : () => state.findDevice(d),
                       icon: const Icon(Icons.refresh_rounded),
-                      label: Text(looking ? 'Looking…' : 'Try again'),
+                      label: Text(looking ? tr('Looking…') : tr('Try again')),
                     ),
                     if (offerBluetooth)
                       OutlinedButton.icon(
                         onPressed: () => askToTurnOnBluetooth(context, state, d.name),
                         icon: const Icon(Icons.near_me_outlined),
-                        label: const Text('Find nearby'),
+                        label: Text(tr('Find nearby')),
                       ),
                   ],
                 ),
@@ -819,12 +824,12 @@ Future<List<File>> pickFilesToSend(BuildContext context, {required String title}
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Photos & videos'),
+              title: Text(tr('Photos & videos')),
               onTap: () => Navigator.pop(context, FileType.media),
             ),
             ListTile(
               leading: const Icon(Icons.folder_outlined),
-              title: const Text('Files'),
+              title: Text(tr('Files')),
               onTap: () => Navigator.pop(context, FileType.any),
             ),
           ],
@@ -851,7 +856,7 @@ Future<List<File>> pickFiles(BuildContext context, {required String title, bool 
     ];
   } catch (e) {
     // Never fail silently: say why no picker appeared.
-    if (context.mounted) showError(context, e, title: "Couldn't open the file picker");
+    if (context.mounted) showError(context, e, title: tr('Couldn\'t open the file picker'));
     return const [];
   }
 }
@@ -946,7 +951,7 @@ class ProblemDialog extends StatelessWidget {
             Text(problem.reason, style: text.bodyLarge),
             if (steps.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(steps.length == 1 ? 'What to do' : 'Things to try', style: text.titleSmall),
+              Text(steps.length == 1 ? tr('What to do') : tr('Things to try'), style: text.titleSmall),
               const SizedBox(height: 8),
               for (final (i, step) in steps.indexed)
                 Padding(
@@ -976,7 +981,7 @@ class ProblemDialog extends StatelessWidget {
             },
             child: Text(problem.action!.label),
           ),
-        FilledButton(autofocus: true, onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+        FilledButton(autofocus: true, onPressed: () => Navigator.of(context).pop(), child: Text(tr('Close'))),
       ],
     );
   }

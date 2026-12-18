@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../platform/desktop_window.dart';
 import '../platform/notifications.dart';
@@ -30,8 +31,8 @@ Future<void> showAlreadyPinged(BuildContext context, String name) => showDialog<
   context: context,
   builder: (context) => AlertDialog(
     icon: const Icon(Icons.notifications_active_rounded),
-    title: const Text('This device is already being pinged'),
-    content: Text('$name keeps ringing until someone taps Found It on it.'),
+    title: Text(tr('This device is already being pinged')),
+    content: Text(tr('{name} keeps ringing until someone taps Found It on it.', {'name': name})),
     actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
   ),
 );
@@ -79,13 +80,13 @@ class _PingDialogState extends State<_PingDialog> with SingleTickerProviderState
           ),
           const SizedBox(height: 12),
           Text(
-            '${widget.from.name} is pinging you',
+            tr('{name} is pinging you', {'name': widget.from.name}),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            'It keeps ringing until you tap Found It.',
+            tr('It keeps ringing until you tap Found It.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
@@ -97,7 +98,7 @@ class _PingDialogState extends State<_PingDialog> with SingleTickerProviderState
           onPressed: () => Navigator.pop(context),
           style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
           icon: const Icon(Icons.check_circle_rounded),
-          label: const Text('Found It!'),
+          label: Text(tr('Found It!')),
         ),
       ],
     );

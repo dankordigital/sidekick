@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/i18n.dart';
 import '../platform/android.dart';
 import '../platform/macos.dart';
 import 'widgets.dart';
@@ -21,30 +22,30 @@ List<Widget> androidPermissionRows() {
     isThreeLine: true,
     trailing: granted
         ? const Icon(Icons.check_circle, color: Colors.green)
-        : FilledButton.tonal(onPressed: grant, child: const Text('Allow')),
+        : FilledButton.tonal(onPressed: grant, child: Text(tr('Allow'))),
   );
   return [
     row(
       icon: Icons.folder_open_outlined,
-      title: 'All files access',
-      why: 'So your PC can browse this phone and received files go to Download/Sidekick.',
+      title: tr('All files access'),
+      why: tr('So your PC can browse this phone and received files go to Download/Sidekick.'),
       granted: perms.allFiles,
       grant: AndroidBridge.requestAllFilesAccess,
     ),
     row(
       icon: Icons.touch_app_outlined,
-      title: 'Remote control (Accessibility)',
-      why:
-          'So your PC can tap, scroll and type here. In Accessibility, open "Installed apps" → Sidekick remote '
-          'control. If it\'s greyed out: App info → ⋮ → Allow restricted settings.',
+      title: tr('Remote control (Accessibility)'),
+      why: tr(
+        'So your PC can tap, scroll and type here. In Accessibility, open "Installed apps" → Sidekick remote control. If it\'s greyed out: App info → ⋮ → Allow restricted settings.',
+      ),
       granted: perms.accessibility,
       grant: AndroidBridge.openAccessibilitySettings,
     ),
     if (!perms.accessibility)
       ListTile(
         leading: const SizedBox(width: 40),
-        title: const Text('Open App info'),
-        subtitle: const Text('For "Allow restricted settings" on Android 13 and newer'),
+        title: Text(tr('Open App info')),
+        subtitle: Text(tr('For "Allow restricted settings" on Android 13 and newer')),
         onTap: AndroidBridge.openAppSettings,
       ),
   ];
@@ -57,15 +58,15 @@ class MacAccessibilityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     leading: const IconTile(Icons.mouse_rounded),
-    title: const Text('Accessibility'),
-    subtitle: const Text(
-      'So your other devices can move the mouse, click and type on this Mac. If Sidekick is '
-      'already switched on in that list but this still asks for it (common after an update), '
-      'select Sidekick, remove it with −, then add it again.',
+    title: Text(tr('Accessibility')),
+    subtitle: Text(
+      tr(
+        'So your other devices can move the mouse, click and type on this Mac. If Sidekick is already switched on in that list but this still asks for it (common after an update), select Sidekick, remove it with −, then add it again.',
+      ),
     ),
     isThreeLine: true,
     trailing: MacBridge.accessibility
         ? const Icon(Icons.check_circle, color: Colors.green)
-        : FilledButton.tonal(onPressed: MacBridge.requestAccessibility, child: const Text('Allow')),
+        : FilledButton.tonal(onPressed: MacBridge.requestAccessibility, child: Text(tr('Allow'))),
   );
 }

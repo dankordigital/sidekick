@@ -11,6 +11,7 @@ import '../core/models.dart';
 import 'kit.dart';
 import 'widgets.dart';
 import '../core/host.dart';
+import '../core/i18n.dart';
 
 /// What to send so text that reads [before] ends up reading [after]:
 /// that many backspaces, then [insert]. Handles autocorrect rewrites.
@@ -32,7 +33,7 @@ class RemotePage extends StatelessWidget {
     listenable: state,
     builder: (context, _) => DeviceGate(
       state: state,
-      feature: 'remote control',
+      feature: tr('remote control'),
       icon: Icons.mouse_outlined,
       onGoToDevices: onGoToDevices,
       builder: (context, device) => device.platform == DevicePlatform.ios
@@ -51,17 +52,18 @@ Future<void> showIphoneRemoteNotice(BuildContext context, AppState state, String
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.phone_iphone_rounded),
-      title: const Text("iPhones can't be controlled"),
+      title: Text(tr('iPhones can\'t be controlled')),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: Text(
-          "Apple doesn't let any app move the pointer or type on an iPhone, so $name can't be controlled "
-          'from here. Everything else works: send files both ways, and use the iPhone as a touchpad and '
-          'keyboard for your computer.',
+          tr(
+            'Apple doesn\'t let any app move the pointer or type on an iPhone, so {name} can\'t be controlled from here. Everything else works: send files both ways, and use the iPhone as a touchpad and keyboard for your computer.',
+            {'name': name},
+          ),
           textAlign: TextAlign.center,
         ),
       ),
-      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Got it'))],
+      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Got it')))],
     ),
   );
 }
@@ -90,9 +92,9 @@ class _IphoneCantBeControlledState extends State<_IphoneCantBeControlled> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
     children: [
-      const KTitle('Remote'),
+      KTitle(tr('Remote')),
       const SizedBox(height: 16),
-      const KSub('A little more room to move.'),
+      KSub(tr('A little more room to move.')),
       const SizedBox(height: 22),
       KDevicePicker(state: widget.state, device: widget.device, onPick: (d) => widget.state.select(d.id)),
       const SizedBox(height: 16),
@@ -103,22 +105,23 @@ class _IphoneCantBeControlledState extends State<_IphoneCantBeControlled> {
           children: [
             const Icon(Icons.smartphone_outlined, size: 24, color: K.text),
             const SizedBox(height: 14),
-            const Text(
-              "iPhones can't be controlled",
+            Text(
+              tr('iPhones can\'t be controlled'),
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: K.text),
             ),
             const SizedBox(height: 10),
             KSub(
-              'You can still send files and links, browse shared files, or ping this iPhone. Choose a '
-              'computer to use the touchpad.',
+              tr(
+                'You can still send files and links, browse shared files, or ping this iPhone. Choose a computer to use the touchpad.',
+              ),
             ),
             if (widget.state.paired.any((d) => d.platform != DevicePlatform.ios)) ...[
               const SizedBox(height: 16),
               KPill(
-                'Choose a computer',
+                tr('Choose a computer'),
                 onPressed: () => showActions(
                   context,
-                  title: 'Choose a computer',
+                  title: tr('Choose a computer'),
                   options: [
                     for (final d in widget.state.paired)
                       if (d.platform != DevicePlatform.ios)
@@ -230,8 +233,10 @@ class _RemoteState extends State<_Remote> {
           }
           setState(() {
             _conn = _Conn.failed;
-            _error =
-                "The connection to ${widget.device.name} dropped and didn't come back. Check that Sidekick is open on it, then tap Reconnect.";
+            _error = tr(
+              'The connection to {name} dropped and didn\'t come back. Check that Sidekick is open on it, then tap Reconnect.',
+              {'name': widget.device.name},
+            );
           });
         }),
       );
@@ -318,8 +323,8 @@ class _RemoteState extends State<_Remote> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Pointer speed',
+              Text(
+                tr('Pointer speed'),
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: K.text),
               ),
               Slider(
@@ -339,17 +344,17 @@ class _RemoteState extends State<_Remote> {
   );
 
   /// The four the design shows up front; the rest are under More.
-  bool _main((String, String, List<String>) s) => const {
-    'Start menu', 'Switch window', 'Show desktop', 'Lock PC', // Windows
-    'Spotlight', 'Switch app', 'Lock Mac', // Mac (and Show desktop)
-    'Back', 'Home', 'Recent apps', 'Lock screen', // Android
+  bool _main((String, String, List<String>) s) => {
+    tr('Start menu'), tr('Switch window'), tr('Show desktop'), tr('Lock PC'), // Windows
+    tr('Spotlight'), tr('Switch app'), tr('Lock Mac'), // Mac (and Show desktop)
+    tr('Back'), tr('Home'), tr('Recent apps'), tr('Lock screen'), // Android
   }.contains(s.$1);
 
   Future<void> _more() => showActions(
     context,
-    title: 'More shortcuts',
+    title: tr('More shortcuts'),
     options: [
-      ('Pointer speed', Icons.speed_rounded, _speedSheet),
+      (tr('Pointer speed'), Icons.speed_rounded, _speedSheet),
       for (final (label, key, mods) in _shortcutsFor(widget.device.platform))
         if (!_main((label, key, mods)))
           (label, Icons.keyboard_command_key_rounded, _s == null ? null : () => _s!.key(key, modifiers: mods)),
@@ -363,9 +368,9 @@ class _RemoteState extends State<_Remote> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       children: [
-        const KTitle('Remote'),
+        KTitle(tr('Remote')),
         const SizedBox(height: 16),
-        const KSub('A little more room to move.'),
+        KSub(tr('A little more room to move.')),
         const SizedBox(height: 22),
         KDevicePicker(
           state: widget.state,
@@ -384,8 +389,10 @@ class _RemoteState extends State<_Remote> {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: KSub(
-                "${widget.device.name} doesn't allow remote control. On ${widget.device.name}, open Sidekick → "
-                'Settings and turn on Control mouse and keyboard.',
+                tr(
+                  '{name} doesn\'t allow remote control. On {name}, open Sidekick → Settings and turn on Control mouse and keyboard.',
+                  {'name': widget.device.name},
+                ),
               ),
             ),
           if (_conn == _Conn.failed)
@@ -394,10 +401,13 @@ class _RemoteState extends State<_Remote> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(_error ?? "Couldn't connect", style: const TextStyle(fontSize: 13.5, color: K.red)),
+                    child: Text(
+                      _error ?? tr('Couldn\'t connect'),
+                      style: const TextStyle(fontSize: 13.5, color: K.red),
+                    ),
                   ),
                   const SizedBox(width: 10),
-                  KPill('Reconnect', style: KPillStyle.white, small: true, onPressed: _connect),
+                  KPill(tr('Reconnect'), style: KPillStyle.white, small: true, onPressed: _connect),
                 ],
               ),
             ),
@@ -423,7 +433,7 @@ class _RemoteState extends State<_Remote> {
                         }
                       : null,
                   child: KPill(
-                    _holding ? 'Holding' : 'Left click',
+                    _holding ? tr('Holding') : tr('Left click'),
                     style: _holding ? KPillStyle.white : KPillStyle.dark,
                     onPressed: !ready
                         ? null
@@ -439,7 +449,7 @@ class _RemoteState extends State<_Remote> {
               const SizedBox(width: 10),
               Expanded(
                 child: KPill(
-                  'Right click',
+                  tr('Right click'),
                   style: KPillStyle.dark,
                   onPressed: ready ? () => _s!.click(button: 'right') : null,
                 ),
@@ -447,7 +457,7 @@ class _RemoteState extends State<_Remote> {
               const SizedBox(width: 10),
               Expanded(
                 child: KPill(
-                  'Keyboard',
+                  tr('Keyboard'),
                   style: _keyboard ? KPillStyle.white : KPillStyle.dark,
                   onPressed: ready ? () => setState(() => _keyboard = !_keyboard) : null,
                 ),
@@ -469,7 +479,7 @@ class _RemoteState extends State<_Remote> {
                 : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: 20),
-          const KLabel('Shortcuts'),
+          KLabel(tr('Shortcuts')),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -481,11 +491,11 @@ class _RemoteState extends State<_Remote> {
                   style: KPillStyle.outline,
                   onPressed: ready ? () => _s!.key(key, modifiers: mods) : null,
                 ),
-              KPill('More', style: KPillStyle.outline, icon: Icons.more_horiz_rounded, onPressed: _more),
+              KPill(tr('More'), style: KPillStyle.outline, icon: Icons.more_horiz_rounded, onPressed: _more),
             ],
           ),
           const SizedBox(height: 16),
-          KSub('Keep Sidekick open on ${widget.device.name}.', size: 12.5),
+          KSub(tr('Keep Sidekick open on {name}.', {'name': widget.device.name}), size: 12.5),
         ],
       ],
     );
@@ -521,8 +531,12 @@ class _RemoteState extends State<_Remote> {
                   Expanded(
                     child: Text(
                       active
-                          ? 'Typing on ${widget.device.name}. Everything you type goes there. Click here to stop.'
-                          : 'Click here, then type. Your keystrokes go straight to ${widget.device.name}.',
+                          ? tr('Typing on {name}. Everything you type goes there. Click here to stop.', {
+                              'name': widget.device.name,
+                            })
+                          : tr('Click here, then type. Your keystrokes go straight to {name}.', {
+                              'name': widget.device.name,
+                            }),
                       style: TextStyle(color: active ? scheme.onPrimaryContainer : scheme.onSurfaceVariant),
                     ),
                   ),
@@ -538,9 +552,9 @@ class _RemoteState extends State<_Remote> {
       controller: _textController,
       enabled: _s != null,
       decoration: InputDecoration(
-        hintText: 'Or write text here and press Enter to send it all at once',
+        hintText: tr('Or write text here and press Enter to send it all at once'),
         suffixIcon: IconButton(
-          tooltip: 'Send text',
+          tooltip: tr('Send text'),
           icon: const Icon(Icons.send),
           onPressed: () {
             _s?.text(_textController.text);
@@ -564,7 +578,7 @@ class _RemoteState extends State<_Remote> {
     enableSuggestions: false,
     textInputAction: TextInputAction.send,
     decoration: InputDecoration(
-      hintText: 'Type here to type on ${widget.device.name}',
+      hintText: tr('Type here to type on {name}', {'name': widget.device.name}),
       prefixIcon: const Icon(Icons.keyboard_outlined),
     ),
     onChanged: _onLiveChanged,
@@ -594,59 +608,59 @@ class _RemoteState extends State<_Remote> {
     _ => _shortcuts,
   };
 
-  static const _macShortcuts = <(String, String, List<String>)>[
+  static List<(String, String, List<String>)> get _macShortcuts => [
     ('Esc', 'esc', []),
     ('Tab', 'tab', []),
-    ('Return', 'enter', []),
-    ('Delete', 'backspace', []),
+    (tr('Return'), 'enter', []),
+    (tr('Delete'), 'backspace', []),
     ('←', 'left', []),
     ('→', 'right', []),
     ('↑', 'up', []),
     ('↓', 'down', []),
-    ('Spotlight', 'space', ['cmd']),
-    ('Switch app', 'tab', ['cmd']),
-    ('Mission Control', 'up', ['macctrl']),
-    ('Show desktop', 'f11', []),
-    ('Copy', 'c', ['cmd']),
-    ('Paste', 'v', ['cmd']),
-    ('Undo', 'z', ['cmd']),
-    ('Full screen', 'f', ['cmd', 'macctrl']),
-    ('Close window', 'w', ['cmd']),
-    ('Lock Mac', 'q', ['cmd', 'macctrl']),
+    (tr('Spotlight'), 'space', ['cmd']),
+    (tr('Switch app'), 'tab', ['cmd']),
+    (tr('Mission Control'), 'up', ['macctrl']),
+    (tr('Show desktop'), 'f11', []),
+    (tr('Copy'), 'c', ['cmd']),
+    (tr('Paste'), 'v', ['cmd']),
+    (tr('Undo'), 'z', ['cmd']),
+    (tr('Full screen'), 'f', ['cmd', 'macctrl']),
+    (tr('Close window'), 'w', ['cmd']),
+    (tr('Lock Mac'), 'q', ['cmd', 'macctrl']),
   ];
 
-  static const _phoneShortcuts = <(String, String, List<String>)>[
-    ('Back', 'back', []),
-    ('Home', 'home', []),
-    ('Recent apps', 'recents', []),
-    ('Notifications', 'notifications', []),
-    ('Quick settings', 'quicksettings', []),
+  static List<(String, String, List<String>)> get _phoneShortcuts => [
+    (tr('Back'), 'back', []),
+    (tr('Home'), 'home', []),
+    (tr('Recent apps'), 'recents', []),
+    (tr('Notifications'), 'notifications', []),
+    (tr('Quick settings'), 'quicksettings', []),
     ('Enter', 'enter', []),
-    ('Backspace', 'backspace', []),
-    ('Select all', 'a', ['ctrl']),
-    ('Copy', 'c', ['ctrl']),
-    ('Paste', 'v', ['ctrl']),
-    ('Lock screen', 'lock', []),
+    (tr('Backspace'), 'backspace', []),
+    (tr('Select all'), 'a', ['ctrl']),
+    (tr('Copy'), 'c', ['ctrl']),
+    (tr('Paste'), 'v', ['ctrl']),
+    (tr('Lock screen'), 'lock', []),
   ];
 
-  static const _shortcuts = <(String, String, List<String>)>[
+  static List<(String, String, List<String>)> get _shortcuts => [
     ('Esc', 'esc', []),
     ('Tab', 'tab', []),
     ('Enter', 'enter', []),
-    ('Backspace', 'backspace', []),
+    (tr('Backspace'), 'backspace', []),
     ('←', 'left', []),
     ('→', 'right', []),
     ('↑', 'up', []),
     ('↓', 'down', []),
-    ('Start menu', 'win', []),
-    ('Switch window', 'tab', ['alt']),
-    ('Show desktop', 'd', ['win']),
-    ('Copy', 'c', ['ctrl']),
-    ('Paste', 'v', ['ctrl']),
-    ('Undo', 'z', ['ctrl']),
-    ('Fullscreen (F11)', 'f11', []),
-    ('Close window', 'f4', ['alt']),
-    ('Lock PC', 'l', ['win']),
+    (tr('Start menu'), 'win', []),
+    (tr('Switch window'), 'tab', ['alt']),
+    (tr('Show desktop'), 'd', ['win']),
+    (tr('Copy'), 'c', ['ctrl']),
+    (tr('Paste'), 'v', ['ctrl']),
+    (tr('Undo'), 'z', ['ctrl']),
+    (tr('Fullscreen (F11)'), 'f11', []),
+    (tr('Close window'), 'f4', ['alt']),
+    (tr('Lock PC'), 'l', ['win']),
   ];
 }
 
@@ -746,7 +760,7 @@ class _TouchpadState extends State<_Touchpad> {
   Widget build(BuildContext context) {
     final reduce = MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: 'Touchpad',
+      label: tr('Touchpad'),
       child: Listener(
         onPointerSignal: (e) {
           if (widget.enabled && e is PointerScrollEvent) _scrollBy(e.scrollDelta);
@@ -811,10 +825,12 @@ class _TouchpadState extends State<_Touchpad> {
                         bottom: 18,
                         child: Text(
                           widget.enabled
-                              ? (isMobile ? 'Move one finger · scroll with two' : 'Drag to move · click · scroll')
+                              ? (isMobile
+                                    ? tr('Move one finger · scroll with two')
+                                    : tr('Drag to move · click · scroll'))
                               : widget.connecting
-                              ? 'Connecting…'
-                              : 'Not connected',
+                              ? tr('Connecting…')
+                              : tr('Not connected'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 12.5, color: K.muted),
                         ),

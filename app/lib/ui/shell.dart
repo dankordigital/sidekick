@@ -5,6 +5,7 @@ import 'dock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/server.dart';
 import '../core/trust.dart';
@@ -47,11 +48,11 @@ class _ShellState extends State<Shell> {
 
   /// The tray panel's Settings is tab 4.
   List<({IconData icon, IconData selected, String label, String lucide})> get _destinations => [
-    (icon: Icons.devices_outlined, selected: Icons.devices, label: 'Devices', lucide: 'devices'),
-    (icon: Icons.chat_bubble_outline_rounded, selected: Icons.chat_bubble_rounded, label: 'Chat', lucide: 'chat'),
-    (icon: Icons.ios_share_rounded, selected: Icons.ios_share_rounded, label: 'Send', lucide: 'send'),
-    (icon: Icons.screen_share_outlined, selected: Icons.screen_share, label: 'Remote', lucide: 'remote'),
-    (icon: Icons.settings_outlined, selected: Icons.settings, label: 'Settings', lucide: 'settings'),
+    (icon: Icons.devices_outlined, selected: Icons.devices, label: tr('Devices'), lucide: 'devices'),
+    (icon: Icons.chat_bubble_outline_rounded, selected: Icons.chat_bubble_rounded, label: tr('Chat'), lucide: 'chat'),
+    (icon: Icons.ios_share_rounded, selected: Icons.ios_share_rounded, label: tr('Send'), lucide: 'send'),
+    (icon: Icons.screen_share_outlined, selected: Icons.screen_share, label: tr('Remote'), lucide: 'remote'),
+    (icon: Icons.settings_outlined, selected: Icons.settings, label: tr('Settings'), lucide: 'settings'),
   ];
 
   @override
@@ -184,7 +185,7 @@ class _ShellState extends State<Shell> {
           ? Icons.download_done_rounded
           : Icons.check_circle_rounded,
       actionLabel: notice.inGallery
-          ? 'Open'
+          ? tr('Open')
           : notice.revealPath != null && canRevealFiles
           ? revealLabel
           : null,
@@ -244,7 +245,9 @@ class _ShellState extends State<Shell> {
               backgroundColor: scheme.tertiaryContainer,
               leading: Icon(Icons.phonelink_ring_outlined, color: scheme.onTertiaryContainer),
               content: Text(
-                '${state.activeRemoteSessions.values.map((p) => p.name).join(', ')} is controlling this computer',
+                tr('{names} is controlling this computer', {
+                  'names': state.activeRemoteSessions.values.map((p) => p.name).join(', '),
+                }),
                 style: TextStyle(color: scheme.onTertiaryContainer),
               ),
               actions: [
@@ -254,7 +257,7 @@ class _ShellState extends State<Shell> {
                       state.unpair(id);
                     }
                   },
-                  child: const Text('Unpair and stop'),
+                  child: Text(tr('Unpair and stop')),
                 ),
               ],
             ),
@@ -407,18 +410,18 @@ class _PinDialogState extends State<_PinDialog> {
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
       icon: const Icon(Icons.link_rounded),
-      title: Text('Pair with ${widget.request.device.name}?'),
+      title: Text(tr('Pair with {name}?', {'name': widget.request.device.name})),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Enter this code on the other device:', textAlign: TextAlign.center),
+          Text(tr('Enter this code on the other device:'), textAlign: TextAlign.center),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(20)),
             // Read out digit by digit (a screen reader would say "123 thousand…").
             child: Semantics(
-              label: 'Pairing code: ${pin.split('').join(' ')}',
+              label: tr('Pairing code: {code}', {'code': pin.split('').join(' ')}),
               excludeSemantics: true,
               child: SelectableText(
                 '${pin.substring(0, 3)} ${pin.substring(3)}',
@@ -434,19 +437,21 @@ class _PinDialogState extends State<_PinDialog> {
           // A phone can scan this instead of typing the digits.
           if (_invite case final code?) ...[
             const SizedBox(height: 16),
-            Text('or scan the QR code:', style: TextStyle(color: scheme.onSurfaceVariant)),
+            Text(tr('or scan the QR code:'), style: TextStyle(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             PairingQrCode(data: code.qr, size: 150),
           ],
           const SizedBox(height: 16),
           Text(
-            'Only pair with devices you own. A paired device can send and browse files and use the mouse and keyboard.',
+            tr(
+              'Only pair with devices you own. A paired device can send and browse files and use the mouse and keyboard.',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
           ),
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Cancel'))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(tr('Cancel')))],
     );
   }
 }

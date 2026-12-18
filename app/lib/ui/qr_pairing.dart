@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../app_state.dart';
 import '../core/errors.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/pairing_qr.dart';
 import '../core/trust.dart';
@@ -64,7 +65,7 @@ class PairingQrCode extends StatelessWidget {
                 dataModuleShape: QrDataModuleShape.square,
                 color: Color(0xFF111111),
               ),
-              semanticsLabel: 'Pairing QR code',
+              semanticsLabel: tr('Pairing QR code'),
             ),
           ),
           Container(
@@ -168,13 +169,12 @@ class _MyQrDialogState extends State<_MyQrDialog> {
     final pairing = _pairing;
     return AlertDialog(
       icon: const Icon(Icons.qr_code_2_rounded),
-      title: const Text('Scan to connect'),
+      title: Text(tr('Scan to connect')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'On your phone, open Sidekick, tap Connect device, then QR code, '
-            'then Scan a code, and point it here.',
+          Text(
+            tr('On your phone, open Sidekick, tap Connect device, then QR code, then Scan a code, and point it here.'),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
@@ -196,7 +196,11 @@ class _MyQrDialogState extends State<_MyQrDialog> {
                       children: [
                         IconTile(platformIcon(pairing.platform), tone: TileTone.primary, size: 64),
                         const SizedBox(height: 16),
-                        Text('Pairing with ${pairing.name}…', style: text.titleMedium, textAlign: TextAlign.center),
+                        Text(
+                          tr('Pairing with {name}…', {'name': pairing.name}),
+                          style: text.titleMedium,
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 16),
                         const SizedBox(width: 160, child: LinearProgressIndicator()),
                       ],
@@ -211,7 +215,7 @@ class _MyQrDialogState extends State<_MyQrDialog> {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Works once, for 5 minutes. Only show it to your own devices.',
+                  tr('Works once, for 5 minutes. Only show it to your own devices.'),
                   style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ),
@@ -224,9 +228,9 @@ class _MyQrDialogState extends State<_MyQrDialog> {
           TextButton.icon(
             onPressed: () => Navigator.pop(context, true),
             icon: const Icon(Icons.qr_code_scanner_rounded),
-            label: const Text('Scan a code'),
+            label: Text(tr('Scan a code')),
           ),
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Close'))),
       ],
     );
   }
@@ -240,8 +244,10 @@ Future<void> scanToPair(BuildContext context, AppState state) async {
     case PinQr():
       showError(
         context,
-        "That's an older kind of pairing code. On the other device, choose Connect device, then QR code, and scan that.",
-        title: 'Scan the other code',
+        tr(
+          'That\'s an older kind of pairing code. On the other device, choose Connect device, then QR code, and scan that.',
+        ),
+        title: tr('Scan the other code'),
       );
     case InviteQr():
       final paired = await showDialog<PairedDevice>(
@@ -254,7 +260,8 @@ Future<void> scanToPair(BuildContext context, AppState state) async {
 }
 
 /// "Paired with X" with a check mark.
-void showPaired(BuildContext context, PairedDevice device) => showNotice('Paired with ${device.name}');
+void showPaired(BuildContext context, PairedDevice device) =>
+    showNotice(tr('Paired with {name}', {'name': device.name}));
 
 class _PairingProgress extends StatefulWidget {
   const _PairingProgress({required this.state, required this.code});
@@ -290,7 +297,7 @@ class _PairingProgressState extends State<_PairingProgress> {
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
       icon: Icon(platformIcon(widget.code.platform)),
-      title: Text(error == null ? 'Pairing with ${widget.code.name}…' : "Couldn't pair"),
+      title: Text(error == null ? tr('Pairing with {name}…', {'name': widget.code.name}) : tr('Couldn\'t pair')),
       content: error == null
           ? const SizedBox(width: 240, child: LinearProgressIndicator())
           : Text(
@@ -299,8 +306,8 @@ class _PairingProgressState extends State<_PairingProgress> {
               style: TextStyle(color: scheme.error),
             ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(error == null ? 'Hide' : 'Close')),
-        if (error != null) FilledButton(onPressed: _pair, child: const Text('Try again')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(error == null ? tr('Hide') : tr('Close'))),
+        if (error != null) FilledButton(onPressed: _pair, child: Text(tr('Try again'))),
       ],
     );
   }
@@ -368,7 +375,7 @@ class _ScannerState extends State<_Scanner> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: const Text('Scan a QR code'),
+        title: Text(tr('Scan a QR code')),
       ),
       extendBodyBehindAppBar: true,
       body: Stack(
@@ -411,8 +418,8 @@ class _ScannerState extends State<_Scanner> {
                 ),
                 child: Text(
                   _wrongCode
-                      ? "That's not a Sidekick code. Point at the code on the other device."
-                      : 'Point at the QR code on the other device',
+                      ? tr('That\'s not a Sidekick code. Point at the code on the other device.')
+                      : tr('Point at the QR code on the other device'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: _wrongCode ? scheme.onErrorContainer : Colors.white, fontSize: 15),
                 ),
@@ -444,8 +451,12 @@ class _CameraProblem extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 denied
-                    ? 'Sidekick needs the camera to scan codes. Allow it in Settings, or type the 6-digit code instead.'
-                    : "The camera didn't start. Close other apps that use it and try again, or type the 6-digit code instead.",
+                    ? tr(
+                        'Sidekick needs the camera to scan codes. Allow it in Settings, or type the 6-digit code instead.',
+                      )
+                    : tr(
+                        'The camera didn\'t start. Close other apps that use it and try again, or type the 6-digit code instead.',
+                      ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontSize: 16),
               ),

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBui
 import 'package:material_ui/material_ui.dart';
 
 import '../core/host.dart';
+import '../core/i18n.dart';
 import '../core/models.dart';
 
 /// Sidekick 4.0's one look (the owner's Figma "Foundations", as in
@@ -55,8 +56,11 @@ const sidekickOk = Color(0xFF45D07E);
 ThemeData sidekickTheme(ColorScheme scheme) {
   final base = ThemeData(
     colorScheme: scheme,
-    // The design's typeface, the same on every platform.
-    fontFamily: 'Inter',
+    // The design's typeface, the same on every platform. The bundled Inter
+    // is its Latin subset: Vietnamese's letters aren't all in it, so
+    // Vietnamese takes the system's font rather than mixing two in a word
+    // (other scripts fall back to the system's font letter by letter, whole).
+    fontFamily: I18n.language == 'vi' ? null : 'Inter',
     useMaterial3: true,
     visualDensity: VisualDensity.standard,
     // The website's preview runs in a browser on any computer: it looks

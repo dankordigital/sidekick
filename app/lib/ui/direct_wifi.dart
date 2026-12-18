@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'notices.dart';
 
 import '../app_state.dart';
+import '../core/i18n.dart';
 
 /// iPhone: the other device opened a network for a direct link, but this
 /// build can't join it by itself. Shows its name and password to join in
@@ -36,33 +37,34 @@ class _ManualJoinDialog extends StatelessWidget {
     final c = join.credentials;
     return AlertDialog(
       icon: const Icon(Icons.wifi_tethering_rounded),
-      title: const Text('Join the direct Wi-Fi'),
+      title: Text(tr('Join the direct Wi-Fi')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Open Settings → Wi-Fi, pick this network and enter the password, then come back. '
-            'Files then go over Wi-Fi instead of Bluetooth.',
+            tr(
+              'Open Settings → Wi-Fi, pick this network and enter the password, then come back. Files then go over Wi-Fi instead of Bluetooth.',
+            ),
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
-          _CopyRow(label: 'Network', value: c.ssid),
+          _CopyRow(label: tr('Network'), value: c.ssid),
           const SizedBox(height: 8),
-          _CopyRow(label: 'Password', value: c.passphrase),
+          _CopyRow(label: tr('Password'), value: c.passphrase),
           const SizedBox(height: 16),
           Row(
             children: [
               const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Waiting for you to join…', style: TextStyle(color: scheme.onSurfaceVariant)),
+                child: Text(tr('Waiting for you to join…'), style: TextStyle(color: scheme.onSurfaceVariant)),
               ),
             ],
           ),
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Not now'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Not now')))],
     );
   }
 }
@@ -90,11 +92,15 @@ class _CopyRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Copy',
+            tooltip: tr('Copy'),
             icon: const Icon(Icons.copy_rounded, size: 20),
             onPressed: () {
               unawaited(Clipboard.setData(ClipboardData(text: value)));
-              showNotice('$label copied', icon: Icons.content_copy_rounded, duration: const Duration(seconds: 3));
+              showNotice(
+                tr('{label} copied', {'label': label}),
+                icon: Icons.content_copy_rounded,
+                duration: const Duration(seconds: 3),
+              );
             },
           ),
         ],
@@ -111,14 +117,15 @@ Future<bool> askToTurnOnBluetooth(BuildContext context, AppState state, String n
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.bluetooth_searching_rounded),
-      title: Text('Find $name nearby?'),
-      content: const Text(
-        "You're not on the same Wi-Fi. Sidekick can find it over Bluetooth, then send over a direct Wi-Fi "
-        'link between the two (fast, and no router needed). Bluetooth needs to be on in Sidekick on both.',
+      title: Text(tr('Find {name} nearby?', {'name': name})),
+      content: Text(
+        tr(
+          'You\'re not on the same Wi-Fi. Sidekick can find it over Bluetooth, then send over a direct Wi-Fi link between the two (fast, and no router needed). Bluetooth needs to be on in Sidekick on both.',
+        ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Turn on Bluetooth')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Not now'))),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Turn on Bluetooth'))),
       ],
     ),
   );
