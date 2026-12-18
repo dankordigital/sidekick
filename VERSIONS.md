@@ -4,6 +4,11 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.1 · The global language update
+- **Sidekick speaks your language:** it follows the system's language by itself, in 21 languages: English, Polish, German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Czech, Russian, Ukrainian, Turkish, Arabic (right to left), Hindi, Indonesian, Vietnamese, Japanese, Korean, and Chinese (Simplified and Traditional). Every screen, error, notification, home-screen widget and the tray menu; counts use each language's own plural forms. Any other language shows English.
+- **Change it per app:** Android 13+ and iPhone/Mac list Sidekick's languages in the system settings (Apps → Sidekick → Language).
+- Vietnamese uses the system's font (the bundled one lacks some of its letters).
+
 ## 5.1.0
 - **Sidekick updates itself:** a minute after it starts and every six hours it asks GitHub for a newer version, downloads it and installs it once nothing is being sent or received. Windows: the installer runs silently (Windows asks once) and starts Sidekick again. Mac: the new app replaces this one and opens (or the .dmg opens, if this copy can't be replaced). Linux AppImage: replaced and restarted. Android: Android's installer asks "Update Sidekick?". iPhone: says a new version is out (AltStore updates it). Settings → Updates: "Update automatically" (on) and "Check for updates". The privacy policy says so.
 - **A desktop layout on computers:** a real sidebar (sections, your devices with a status dot, "Ready" at the bottom) instead of the phone-style rail, denser text and smaller buttons, hover states.
