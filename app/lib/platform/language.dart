@@ -106,7 +106,7 @@ abstract final class Language {
   static const delegates = <LocalizationsDelegate<dynamic>>[
     _WidgetsDelegate(),
     _MaterialDelegate(),
-    DefaultCupertinoLocalizations.delegate,
+    _CupertinoDelegate(),
   ];
 }
 
@@ -132,6 +132,16 @@ class _Widgets extends DefaultWidgetsLocalizations {
   final bool rtl;
   @override
   TextDirection get textDirection => rtl ? TextDirection.rtl : TextDirection.ltr;
+}
+
+class _CupertinoDelegate extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _CupertinoDelegate();
+  @override
+  bool isSupported(Locale locale) => true;
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) => SynchronousFuture(const DefaultCupertinoLocalizations());
+  @override
+  bool shouldReload(_CupertinoDelegate old) => false;
 }
 
 class _MaterialDelegate extends LocalizationsDelegate<MaterialLocalizations> {
