@@ -5,6 +5,41 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## 8–16 December 2026
+
+- **4.0.3** (8 Dec): the tray / menu-bar panel rebuilt in the 4.0 look
+  (`ui/tray_panel.dart`). A Lucide power icon drew outside its box and
+  failed `lucide_test`; fixed. Released after GitHub ran out of Mac runners
+  twice (re-running only the failed jobs worked). The first release signed
+  with the real Android key: the `ANDROID_KEYSTORE_*` secrets were added to
+  this repo, and CI refuses to release without them.
+- **5.0.0** (9 Dec): Stop on the receiving device too
+  (`TransferOffer.stopReceiving`, 410 to the sender, tested); a hidden
+  receiving card comes back from Devices and the tray panel ("Receiving ·
+  42%"); faster Wi-Fi (8 MB parts, next part read while one is sent, no copy
+  per slice, no fsync per part); motion that comes into focus (`Entrance`
+  blurs in, `ui/motion.dart` `ScrollBlur` and `RollingNumber`). The sheet's
+  handle is centred.
+- **5.1.0** (9 Dec): Sidekick updates itself (`core/updates.dart`,
+  `platform/updater.dart`, Android `Updates.kt`, the installer's new
+  `--launch`), Settings → Updates; a desktop layout on computers
+  (`ui/desktop_sidebar.dart`); windows open at 4:3 (1120 × 840). The
+  privacy policy says Sidekick asks GitHub for updates. Tested by the owner
+  on real devices before release.
+- Ads and pictures for the launch, in `trailer/` (Remotion): the classic and
+  3D video ads (9:16 and 16:9), X stills, an X header, a YouTube banner fitted
+  to YouTube's "all devices" area, and "Meet Sidekick." thumbnails (16:9 and
+  Shorts).
+- The website (private repo) got terms of use, security headers and
+  hardening, a launch email that goes once when the owner releases, and
+  access codes for early users; the privacy policy here was kept in step
+  with it. Selling Sidekick needs a payment company (Stripe or Lemon Squeezy
+  suggested); for now it's early users only, by code.
+- **Still open:** the receiving notification on phones has no Stop button;
+  the updater has no signature check (keep GitHub's two-factor sign-in on);
+  some computer screens are still phone-sized (Chat's round buttons,
+  Settings' tall rows).
+
 ## 9 December 2026
 
 - **Discovery restart fixed on macOS and iOS.** `Discovery.start()` closes
