@@ -12,6 +12,8 @@ detailed developer notes; every release is in `VERSIONS.md`) and
 
 ## 18 December 2026
 
+- **Released as 5.1.1, "The global language update"** (all platforms;
+  GitHub's Mac runners were short twice, re-running the job worked).
 - **Sidekick speaks the system's language** (21 languages with English;
   see CLAUDE.md, Languages). Not gen-l10n/ARB: ~670 texts were rewritten
   mechanically into `tr('English {x}', {…})` / `trn(n, …)` (an analyzer
