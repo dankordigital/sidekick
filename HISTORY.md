@@ -5,6 +5,15 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## Next up (18 December 2026)
+
+- **Languages:** translate the app into every language (the owner's plan for
+  the next session). Start with how strings live today (they're hard-coded
+  English in the widgets), Flutter's `gen-l10n` with ARB files, and which
+  languages first; keep the website separate.
+- Still waiting on the owner: whether OVH offers SFTP for the website's
+  automatic upload (see the site repo's HISTORY.md).
+
 ## 8–16 December 2026
 
 - **4.0.3** (8 Dec): the tray / menu-bar panel rebuilt in the 4.0 look
