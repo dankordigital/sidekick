@@ -4,6 +4,14 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.2 · Pick your language
+
+- Settings → Language: choose any of the 21 languages, or follow the
+  system's (the default). The app switches at once and stays in Settings.
+- The Windows installer and uninstaller speak the same 21 languages:
+  Windows' display language, or the picker at the top left of the first
+  page. Arabic reads right to left.
+
 ## 5.1.1 · The global language update
 - **Sidekick speaks your language:** it follows the system's language by itself, in 21 languages: English, Polish, German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Czech, Russian, Ukrainian, Turkish, Arabic (right to left), Hindi, Indonesian, Vietnamese, Japanese, Korean, and Chinese (Simplified and Traditional). Every screen, error, notification, home-screen widget and the tray menu; counts use each language's own plural forms. Any other language shows English.
 - **Change it per app:** Android 13+ and iPhone/Mac list Sidekick's languages in the system settings (Apps → Sidekick → Language).
