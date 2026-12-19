@@ -766,7 +766,19 @@ namespace SidekickSetup
 
         void Draw(Graphics g, string text, float px, Color color, Rectangle rect, TextFormatFlags flags, bool bold = false)
         {
+            // Arabic reads right to left (its punctuation and the words around
+            // a name in Latin letters fall in place); paths and the rest don't.
+            if (IsRightToLeft(text)) flags |= TextFormatFlags.RightToLeft;
             TextRenderer.DrawText(g, text, F(px, bold), rect, color, flags | TextFormatFlags.NoPadding);
+        }
+
+        static bool IsRightToLeft(string text)
+        {
+            foreach (var c in text)
+            {
+                if (c >= '\u0590' && c <= '\u08FF') return true;
+            }
+            return false;
         }
 
         void Centered(Graphics g, string text, float px, Color color, float y, float h, bool bold = false) =>
