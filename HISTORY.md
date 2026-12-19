@@ -10,6 +10,13 @@ detailed developer notes; every release is in `VERSIONS.md`) and
 - Still waiting on the owner: whether OVH offers SFTP for the website's
   automatic upload (see the site repo's HISTORY.md).
 
+## 19 December 2026
+
+- **Settings → Language** (System or any of the 21, each in its own
+  words) and **the Windows installer in 21 languages** (follows Windows,
+  or its own picker). The installer's C# can't be compiled here: CI is the
+  check (and its `de-`/`ja-`/`ar-` page renders).
+
 ## 18 December 2026
 
 - **Released as 5.1.1, "The global language update"** (all platforms;

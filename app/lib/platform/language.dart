@@ -37,17 +37,67 @@ abstract final class Language {
     'zh_Hant',
   };
 
+  /// Each language in its own words, for Settings → Language.
+  static const names = {
+    'en': 'English',
+    'ar': 'العربية',
+    'cs': 'Čeština',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'fr': 'Français',
+    'hi': 'हिन्दी',
+    'id': 'Bahasa Indonesia',
+    'it': 'Italiano',
+    'ja': '日本語',
+    'ko': '한국어',
+    'nl': 'Nederlands',
+    'pl': 'Polski',
+    'pt': 'Português',
+    'ru': 'Русский',
+    'sv': 'Svenska',
+    'tr': 'Türkçe',
+    'uk': 'Українська',
+    'vi': 'Tiếng Việt',
+    'zh': '简体中文',
+    'zh_Hant': '繁體中文',
+  };
+
+  /// Settings → Language: a code from [names], or '' to follow the system
+  /// (pref `language`).
+  static String chosen = '';
+
+  /// What the system's languages pick, whatever [chosen] says.
+  static String get systemLanguage =>
+      pickLanguage([for (final l in PlatformDispatcher.instance.locales) l.toLanguageTag()], available);
+
+  /// Settings → Language: [code] from [names], or '' for the system's.
+  static Future<void> choose(String code) async {
+    chosen = names.containsKey(code) ? code : '';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('language', chosen);
+    } catch (e) {
+      debugPrint('Sidekick: saving the language: $e');
+    }
+    await load();
+  }
+
   /// Changes when the language does (the app is built again in it).
   static final changed = ValueNotifier<String>('en');
 
   static _Watcher? _watcher;
 
-  /// Picks the table for the system's languages and loads it. Safe to call
-  /// again (a change of system language).
+  /// Loads the table for the language chosen in Settings, else for the
+  /// system's languages. Safe to call again (a change of either).
   static Future<void> load() async {
-    _watcher ??= _Watcher()..attach();
-    final preferred = [for (final l in PlatformDispatcher.instance.locales) l.toLanguageTag()];
-    final code = pickLanguage(preferred, available);
+    if (_watcher == null) {
+      _watcher = _Watcher()..attach();
+      try {
+        final saved = (await SharedPreferences.getInstance()).getString('language') ?? '';
+        chosen = names.containsKey(saved) ? saved : '';
+      } catch (_) {}
+    }
+    final code = chosen.isNotEmpty ? chosen : systemLanguage;
     if (code == I18n.code && changed.value == code) return;
     var table = const <String, Object?>{};
     if (code != 'en') {

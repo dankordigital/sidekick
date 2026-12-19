@@ -72,7 +72,7 @@ namespace SidekickSetup
         /// </summary>
         public static string CheckFolder(string dir)
         {
-            if (string.IsNullOrWhiteSpace(dir)) return "Pick a folder for Sidekick.";
+            if (string.IsNullOrWhiteSpace(dir)) return L.T("Pick a folder for Sidekick.");
             string full;
             try
             {
@@ -80,12 +80,12 @@ namespace SidekickSetup
             }
             catch (Exception)
             {
-                return "That isn't a folder Sidekick can use.";
+                return L.T("That isn't a folder Sidekick can use.");
             }
             if (Path.GetPathRoot(full).TrimEnd('\\') == full.TrimEnd('\\')) return "Sidekick needs a folder of its own, not a whole drive.";
             if (Directory.Exists(full) && Directory.EnumerateFileSystemEntries(full).Any() && !File.Exists(Path.Combine(full, Exe)))
             {
-                return "That folder has other things in it. Pick an empty one, or a new one.";
+                return L.T("That folder has other things in it. Pick an empty one, or a new one.");
             }
             return null;
         }
@@ -99,7 +99,7 @@ namespace SidekickSetup
             if (problem != null) throw new InvalidOperationException(problem);
             Log.Write($"Installing {Payload.Version} into {dir} (desktop shortcut: {desktop})");
 
-            report(0.02, "Closing Sidekick…");
+            report(0.02, L.T("Closing Sidekick…"));
             StopSidekick(dir);
 
             // Unpacked next to the old one first, then swapped in, so a
@@ -111,7 +111,7 @@ namespace SidekickSetup
             Directory.CreateDirectory(staging);
             Extract(staging, report, 0.05, 0.75);
 
-            report(0.82, "Putting Sidekick in place…");
+            report(0.82, L.T("Putting Sidekick in place…"));
             if (Directory.Exists(dir))
             {
                 try
@@ -131,7 +131,7 @@ namespace SidekickSetup
             if (staging != null) Directory.Move(staging, dir);
             DeleteQuietly(old);
 
-            report(0.88, "Adding shortcuts…");
+            report(0.88, L.T("Adding shortcuts…"));
             var exe = Path.Combine(dir, Exe);
             Shortcuts.Create(StartMenuShortcut, exe, Aumid);
             if (desktop)
@@ -143,12 +143,12 @@ namespace SidekickSetup
                 File.Delete(DesktopShortcut);
             }
 
-            report(0.93, "Letting your devices reach Sidekick…");
+            report(0.93, L.T("Letting your devices reach Sidekick…"));
             AllowThroughFirewall(exe);
 
-            report(0.97, "Finishing…");
+            report(0.97, L.T("Finishing…"));
             Register(dir);
-            report(1, "Done");
+            report(1, L.T("Done"));
             Log.Write("Installed");
         }
 
@@ -198,7 +198,7 @@ namespace SidekickSetup
                     var target = Path.GetFullPath(Path.Combine(to, name));
                     if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new InvalidDataException("The installer is damaged. Download it again.");
+                        throw new InvalidDataException(L.T("The installer is damaged. Download it again."));
                     }
                     if (name.EndsWith("\\"))
                     {
@@ -217,7 +217,7 @@ namespace SidekickSetup
                             if ((DateTime.Now - lastReport).TotalMilliseconds > 50)
                             {
                                 lastReport = DateTime.Now;
-                                report(from + span * done / total, "Copying Sidekick…");
+                                report(from + span * done / total, L.T("Copying Sidekick…"));
                             }
                         }
                     }
@@ -320,10 +320,10 @@ namespace SidekickSetup
         {
             dir = Path.GetFullPath(dir).TrimEnd('\\');
             Log.Write($"Removing Sidekick from {dir}");
-            report(0.1, "Closing Sidekick…");
+            report(0.1, L.T("Closing Sidekick…"));
             StopSidekick(dir);
 
-            report(0.3, "Removing shortcuts…");
+            report(0.3, L.T("Removing shortcuts…"));
             foreach (var link in new[] { StartMenuShortcut, DesktopShortcut })
             {
                 try
@@ -336,11 +336,11 @@ namespace SidekickSetup
                 }
             }
 
-            report(0.45, "Removing firewall rules…");
+            report(0.45, L.T("Removing firewall rules…"));
             Netsh($"advfirewall firewall delete rule name=\"{AppName}\"");
             Netsh($"advfirewall firewall delete rule name=\"{AppName} direct link\"");
 
-            report(0.6, "Removing settings from Windows…");
+            report(0.6, L.T("Removing settings from Windows…"));
             try
             {
                 // Starting with Windows (Settings → Auto-load).
@@ -358,7 +358,7 @@ namespace SidekickSetup
 
             if (forget)
             {
-                report(0.7, "Forgetting paired devices and settings…");
+                report(0.7, L.T("Forgetting paired devices and settings…"));
                 try
                 {
                     if (Directory.Exists(DataDir)) Directory.Delete(DataDir, true);
@@ -369,7 +369,7 @@ namespace SidekickSetup
                 }
             }
 
-            report(0.75, "Removing Sidekick's files…");
+            report(0.75, L.T("Removing Sidekick's files…"));
             // Only ever a folder that holds Sidekick.
             if (File.Exists(Path.Combine(dir, Exe)) && CheckFolder(dir) == null)
             {
@@ -395,7 +395,7 @@ namespace SidekickSetup
                 }
                 _removeAtExit = dir;
             }
-            report(1, "Done");
+            report(1, L.T("Done"));
             Log.Write("Removed");
         }
 

@@ -137,7 +137,7 @@ namespace SidekickSetup
             }
             using (var reader = new StreamReader(Payload.Resource("privacy.txt"))) privacy = Reflow(reader.ReadToEnd());
 
-            Text = removing ? "Uninstall Sidekick" : "Sidekick Setup";
+            Text = removing ? L.T("Uninstall Sidekick") : L.T("Sidekick Setup");
             FormBorderStyle = FormBorderStyle.None;
             AutoScaleMode = AutoScaleMode.None;
             KeyPreview = true;
@@ -233,7 +233,7 @@ namespace SidekickSetup
             }
             if (!Elevation.IsAdmin)
             {
-                var args = new List<string> { "--go", "--pos", $"{Left},{Top}" };
+                var args = new List<string> { "--go", "--pos", $"{Left},{Top}", "--lang", L.Code };
                 if (!removing)
                 {
                     args.Add("--dir");
@@ -248,8 +248,8 @@ namespace SidekickSetup
                 if (child == null)
                 {
                     notice = removing
-                        ? "Windows needs your OK to remove Sidekick. Click Remove, then Yes."
-                        : "Windows needs your OK to install Sidekick. Click Install, then Yes.";
+                        ? L.T("Windows needs your OK to remove Sidekick. Click Remove, then Yes.")
+                        : L.T("Windows needs your OK to install Sidekick. Click Install, then Yes.");
                     Invalidate();
                     return;
                 }
@@ -269,7 +269,7 @@ namespace SidekickSetup
         async void Work()
         {
             progress = shown = 0;
-            step = "Getting ready…";
+            step = L.T("Getting ready…");
             error = null;
             SetPage(Page.Working);
             try
@@ -306,13 +306,13 @@ namespace SidekickSetup
             switch (e)
             {
                 case UnauthorizedAccessException _:
-                    return $"Windows didn't let Sidekick change {dir}. Close anything using that folder and try again.";
+                    return L.T("Windows didn't let Sidekick change {0}. Close anything using that folder and try again.", dir);
                 case InvalidOperationException _:
                 case IOException _:
                 case InvalidDataException _:
                     return e.Message;
                 default:
-                    return "Something went wrong: " + e.Message;
+                    return L.T("Something went wrong: {0}", e.Message);
             }
         }
 
@@ -320,7 +320,7 @@ namespace SidekickSetup
         {
             using (var dialog = new FolderBrowserDialog
             {
-                Description = "Where should Sidekick go? It gets a folder of its own there.",
+                Description = L.T("Where should Sidekick go? It gets a folder of its own there."),
                 ShowNewFolderButton = true,
             })
             {
@@ -554,12 +554,12 @@ namespace SidekickSetup
         {
             Logo(g, 52);
             Centered(g, "Sidekick", 30, pal.Text, 156, 42, bold: true);
-            Centered(g, "Your phone and computer, working as one.", 15, pal.Muted, 200, 22);
+            Centered(g, L.T("Your phone and computer, working as one."), 15, pal.Muted, 200, 22);
             Centered(
                 g,
                 installedVersion == null || installedVersion == Payload.Version
-                    ? $"Version {Payload.Version}"
-                    : $"Updates version {installedVersion} to {Payload.Version}",
+                    ? L.T("Version {0}", Payload.Version)
+                    : L.T("Updates version {0} to {1}", installedVersion, Payload.Version),
                 12.5f,
                 pal.Muted,
                 224,
@@ -569,9 +569,9 @@ namespace SidekickSetup
             Fill(g, pal.Card, R(40, 262, 340, 118), 16);
             var lines = new[]
             {
-                "Send files both ways, phone and PC",
-                "Use your phone as touchpad and keyboard",
-                "Encrypted, no account, no cloud",
+                L.T("Send files both ways, phone and PC"),
+                L.T("Use your phone as touchpad and keyboard"),
+                L.T("Encrypted, no account, no cloud"),
             };
             for (var i = 0; i < lines.Length; i++)
             {
@@ -582,22 +582,23 @@ namespace SidekickSetup
                 Draw(g, lines[i], 14, pal.Text, R(92, y, 280, 26), TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             }
 
-            Checkbox(g, "desktop", "Put a shortcut on the desktop", desktop, 42, 398, () =>
+            Checkbox(g, "desktop", L.T("Put a shortcut on the desktop"), desktop, 42, 398, () =>
             {
                 desktop = !desktop;
                 Invalidate();
             });
             Draw(g, dir, 12.5f, pal.Muted, R(42, 430, 270, 20), TextFormatFlags.PathEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter);
-            Link(g, "folder", "Change", 12.5f, R(316, 430, 64, 20), TextFormatFlags.Right, PickFolder);
+            Link(g, "folder", L.T("Change"), 12.5f, R(316, 430, 64, 20), TextFormatFlags.Right, PickFolder);
 
+            LanguageLink(g);
             if (notice != null) Centered(g, notice, 12.5f, pal.Danger, 452, 20);
-            Button(g, "go", installedVersion == null ? "Install" : "Update", R(40, 476, 340, 48), Go);
-            Link(g, "privacy", "Privacy policy", 12.5f, R(40, 530, 340, 20), TextFormatFlags.HorizontalCenter, () => SetPage(Page.Privacy));
+            Button(g, "go", installedVersion == null ? L.T("Install") : L.T("Update"), R(40, 476, 340, 48), Go);
+            Link(g, "privacy", L.T("Privacy policy"), 12.5f, R(40, 530, 340, 20), TextFormatFlags.HorizontalCenter, () => SetPage(Page.Privacy));
         }
 
         void Privacy(Graphics g)
         {
-            Centered(g, "Privacy policy", 20, pal.Text, 26, 32, bold: true);
+            Centered(g, L.T("Privacy policy"), 20, pal.Text, 26, 32, bold: true);
             var box = R(40, 72, 340, 388);
             Fill(g, pal.Card, box, 16);
             var inner = Rectangle.Round(new RectangleF(box.X + 18 * s, box.Y + 14 * s, box.Width - 36 * s, box.Height - 28 * s));
@@ -623,13 +624,13 @@ namespace SidekickSetup
                 var top = inner.Y + (track - thumb) * scroll / (float)(height - inner.Height);
                 Fill(g, Palette.Mix(pal.Card, pal.Muted, 0.45), new RectangleF(box.Right - 9 * s, top, 4 * s, thumb), 2);
             }
-            Button(g, "back", "Back", R(40, 476, 340, 48), () => SetPage(Page.Welcome), primary: false);
+            Button(g, "back", L.T("Back"), R(40, 476, 340, 48), () => SetPage(Page.Welcome), primary: false);
         }
 
         void Working(Graphics g)
         {
             Logo(g, 116);
-            var title = removing ? "Removing Sidekick…" : installedVersion == null ? "Installing Sidekick…" : "Updating Sidekick…";
+            var title = removing ? L.T("Removing Sidekick…") : installedVersion == null ? L.T("Installing Sidekick…") : L.T("Updating Sidekick…");
             Centered(g, title, 21, pal.Text, 236, 32, bold: true);
             Centered(g, step, 13.5f, pal.Muted, 272, 22);
             var bar = R(70, 318, 280, 8);
@@ -664,58 +665,83 @@ namespace SidekickSetup
             string title, message;
             if (failed)
             {
-                title = removing ? "Couldn't remove Sidekick" : "Couldn't install Sidekick";
-                message = error ?? "Something went wrong.";
+                title = removing ? L.T("Couldn't remove Sidekick") : L.T("Couldn't install Sidekick");
+                message = error ?? L.T("Something went wrong.");
             }
             else if (removing)
             {
-                title = "Sidekick was removed";
-                message = "Files you received stay where they are. Thanks for trying Sidekick.";
+                title = L.T("Sidekick was removed");
+                message = L.T("Files you received stay where they are. Thanks for trying Sidekick.");
             }
             else
             {
-                title = installedVersion == null ? "Sidekick is ready" : "Sidekick is up to date";
-                message = "Find it in the Start menu. It starts with Windows and waits in the tray, next to the clock.";
+                title = installedVersion == null ? L.T("Sidekick is ready") : L.T("Sidekick is up to date");
+                message = L.T("Find it in the Start menu. It starts with Windows and waits in the tray, next to the clock.");
             }
             Centered(g, title, 22, pal.Text, 228, 34, bold: true);
             Draw(g, message, 14, pal.Muted, R(46, 270, 328, 96), TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
-            if (failed) Link(g, "log", "Show details", 13, R(40, 396, 340, 22), TextFormatFlags.HorizontalCenter, ShowLog);
+            if (failed) Link(g, "log", L.T("Show details"), 13, R(40, 396, 340, 22), TextFormatFlags.HorizontalCenter, ShowLog);
 
             if (failed)
             {
-                Button(g, "go", "Try again", R(40, 450, 340, 48), Primary);
-                Link(g, "close", "Close", 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
+                Button(g, "go", L.T("Try again"), R(40, 450, 340, 48), Primary);
+                Link(g, "close", L.T("Close"), 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
             }
             else if (removing)
             {
-                Button(g, "go", "Close", R(40, 476, 340, 48), Close);
+                Button(g, "go", L.T("Close"), R(40, 476, 340, 48), Close);
             }
             else
             {
-                Button(g, "go", "Open Sidekick", R(40, 450, 340, 48), OpenSidekick);
-                Link(g, "close", "Close", 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
+                Button(g, "go", L.T("Open Sidekick"), R(40, 450, 340, 48), OpenSidekick);
+                Link(g, "close", L.T("Close"), 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
             }
         }
 
         void ConfirmRemove(Graphics g)
         {
             Logo(g, 96);
-            Centered(g, "Remove Sidekick?", 24, pal.Text, 216, 36, bold: true);
+            Centered(g, L.T("Remove Sidekick?"), 24, pal.Text, 216, 36, bold: true);
             Draw(
                 g,
-                "Sidekick, its shortcuts and its firewall rules go. Files you received stay where they are.",
+                L.T("Sidekick, its shortcuts and its firewall rules go. Files you received stay where they are."),
                 14,
                 pal.Muted,
                 R(46, 262, 328, 64),
                 TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter);
-            Checkbox(g, "forget", "Also forget paired devices and settings", forget, 42, 384, () =>
+            Checkbox(g, "forget", L.T("Also forget paired devices and settings"), forget, 42, 384, () =>
             {
                 forget = !forget;
                 Invalidate();
             });
+            LanguageLink(g);
             if (notice != null) Centered(g, notice, 12.5f, pal.Danger, 420, 20);
-            Button(g, "go", "Remove", R(40, 450, 340, 48), Go);
-            Link(g, "close", "Keep Sidekick", 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
+            Button(g, "go", L.T("Remove"), R(40, 450, 340, 48), Go);
+            Link(g, "close", L.T("Keep Sidekick"), 13, R(40, 508, 340, 22), TextFormatFlags.HorizontalCenter, Close);
+        }
+
+        /// <summary>The language, top left: a click lists all 21, each in its own words.</summary>
+        void LanguageLink(Graphics g) =>
+            Link(g, "lang", L.Name + " ▾", 12.5f, R(20, 16, 220, 22), TextFormatFlags.Left, PickLanguage);
+
+        void PickLanguage()
+        {
+            var menu = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false };
+            foreach (var (code, name) in L.Languages)
+            {
+                var item = new ToolStripMenuItem(name) { Checked = code == L.Code };
+                var chosen = code;
+                item.Click += (sender, e) =>
+                {
+                    L.Use(chosen);
+                    Text = removing ? L.T("Uninstall Sidekick") : L.T("Sidekick Setup");
+                    notice = null;
+                    Invalidate();
+                };
+                menu.Items.Add(item);
+            }
+            menu.Closed += (sender, e) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(this, PointToClient(Cursor.Position));
         }
 
         // ------------------------------------------------------------ pieces
@@ -803,7 +829,7 @@ namespace SidekickSetup
             var rect = new RectangleF(x, area.Y + (area.Height - size.Height) / 2, size.Width, size.Height);
             // A little bigger to hit than to see.
             hits.Add((Grow(rect, 6 * s), id, click));
-            var color = id == "privacy" || id == "close" ? pal.Muted : pal.Primary;
+            var color = id == "privacy" || id == "close" || id == "lang" ? pal.Muted : pal.Primary;
             if (hover == id) color = pal.Primary;
             Draw(g, label, px, color, rect, TextFormatFlags.SingleLine);
             if (hover == id)

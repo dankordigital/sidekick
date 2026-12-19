@@ -17,6 +17,7 @@ namespace SidekickSetup
     ///   SidekickSetup.exe                 the window
     ///   SidekickSetup.exe /S [/D=folder] [--no-desktop] [--launch]   silently (needs admin)
     ///   "Uninstall Sidekick.exe" [/S] [--keep-settings]
+    ///   --lang pl                         the window in that language (else Windows')
     ///   --screenshots folder              renders every screen to PNGs (CI)
     ///   --read-aumid shortcut.lnk out.txt  writes a shortcut's AppUserModelID (CI)
     /// </summary>
@@ -26,6 +27,7 @@ namespace SidekickSetup
         static int Main(string[] args)
         {
             var options = Options.Parse(args);
+            L.Init(options.Lang);
             Log.Write($"Sidekick Setup {Payload.Version} {(Payload.Present ? "install" : "uninstall")}: {string.Join(" ", args)}");
             try
             {
@@ -108,6 +110,9 @@ namespace SidekickSetup
         public string Screenshots;
         public Tuple<string, string> ReadAumid;
 
+        /// <summary>--lang pl: the window's language (else Windows').</summary>
+        public string Lang;
+
         public static Options Parse(string[] args)
         {
             var o = new Options();
@@ -144,6 +149,9 @@ namespace SidekickSetup
                         {
                             o.Position = new System.Drawing.Point(x, y);
                         }
+                        break;
+                    case "--lang":
+                        o.Lang = Next();
                         break;
                     case "--screenshots":
                         o.Screenshots = Next();

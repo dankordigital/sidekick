@@ -109,9 +109,13 @@ release. Keep this file for how things work now, not for history.
   English is the key into `app/assets/l10n/<code>.json` (20 languages: ar cs
   de es fr hi id it ja ko nl pl pt ru sv tr uk vi zh zh_Hant; plurals by CLDR
   category, `one`/`few`/`many`/`other`…). `platform/language.dart`
-  `Language.load()` (first thing in `main`) picks the first of the system's
-  languages Sidekick speaks (`pickLanguage`: English first means English;
-  zh-TW/HK → zh_Hant) and follows changes (the app is rebuilt in it);
+  `Language.load()` (first thing in `main`) uses Settings → Language
+  (`Language.chosen`, pref `language`: a code or '' for the system's; the
+  picker lists each language in its own words, `Language.names`), else
+  the first of the system's languages Sidekick speaks (`pickLanguage`:
+  English first means English; zh-TW/HK → zh_Hant), and follows changes
+  (the app is rebuilt in it; the shell keeps its tab, so you stay in
+  Settings);
   `Language.available` must list exactly the files (`test/i18n_test.dart`
   checks that, placeholders and plural forms). Material's own words and
   right-to-left (Arabic) come from Sidekick's delegates there. **A new text
@@ -129,7 +133,14 @@ release. Keep this file for how things work now, not for history.
   adding one. The bundled Inter is Latin only: Vietnamese uses the system's
   font (`app_theme.dart`), other scripts fall back per letter. CI also runs
   `sizes_test` in German (`--dart-define=SIDEKICK_LANG=de`, pictures in
-  `build/screenshots/sizes-de/`). The Windows installer is still English.
+  `build/screenshots/sizes-de/`). **The Windows installer** speaks the same
+  21: `windows/installer/L.cs` (`L.T("…")`, `{0}` for what changes; Windows'
+  display language, `--lang xx`, or the picker at the top left of its first
+  page, passed on to the elevated copy), tables in
+  `windows/installer/l10n/*.json`, made into the committed `Strings.g.cs`
+  by `python3 tool/installer_i18n.py` (run it after changing an installer
+  text; `--todo` lists gaps). CI's installer pages include `de-`, `ja-` and
+  `ar-` renders. Its privacy page stays English (privacy.txt).
 - `app/lib/platform/`: per-OS glue (input, files, device names,
   secret storage, hotspot, and the sounds in `sound.dart`: PlaySound on
   Windows, `playSound` on the `sidekick/macos`, `sidekick/ios` and

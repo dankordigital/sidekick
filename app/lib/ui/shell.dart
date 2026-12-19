@@ -39,7 +39,10 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
-  int _index = 0;
+  /// The tab last shown, so a new language (the app built again in it)
+  /// leaves you where you were: Settings, not Devices.
+  static final _lastIndex = Expando<int>('tab');
+  late int _index = _lastIndex[widget.state] ?? 0;
   late final List<StreamSubscription<Object>> _subs;
   // Picks up permissions granted in system settings while we were away.
   late final AppLifecycleListener _lifecycle;
@@ -118,6 +121,7 @@ class _ShellState extends State<Shell> {
   void _go(int index) => setState(() {
     _cameFromRight = index >= _index;
     _index = index;
+    _lastIndex[widget.state] = index;
   });
 
   void _updateWidgets() => HomeWidgets.update(state);

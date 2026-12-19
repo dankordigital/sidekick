@@ -18,19 +18,19 @@ namespace SidekickSetup
             {
                 ("1-welcome", f => f.installedVersion = null),
                 ("2-welcome-update", f => f.installedVersion = "2.19.0"),
-                ("3-welcome-permission", f => f.notice = "Windows needs your OK to install Sidekick. Click Install, then Yes."),
+                ("3-welcome-permission", f => f.notice = L.T("Windows needs your OK to install Sidekick. Click Install, then Yes.")),
                 ("4-privacy", f => f.page = Page.Privacy),
                 ("5-installing", f =>
                 {
                     f.page = Page.Working;
                     f.progress = f.shown = 0.62;
-                    f.step = "Copying Sidekick…";
+                    f.step = L.T("Copying Sidekick…");
                 }),
                 ("6-done", f => f.page = Page.Done),
                 ("7-failed", f =>
                 {
                     f.page = Page.Failed;
-                    f.error = @"Windows didn't let Sidekick change C:\Program Files\Sidekick. Close anything using that folder and try again.";
+                    f.error = L.T("Windows didn't let Sidekick change {0}. Close anything using that folder and try again.", @"C:\Program Files\Sidekick");
                 }),
                 ("8-remove", f =>
                 {
@@ -42,7 +42,7 @@ namespace SidekickSetup
                     f.removing = true;
                     f.page = Page.Working;
                     f.progress = f.shown = 0.45;
-                    f.step = "Removing firewall rules…";
+                    f.step = L.T("Removing firewall rules…");
                 }),
                 ("10-removed", f =>
                 {
@@ -50,10 +50,16 @@ namespace SidekickSetup
                     f.page = Page.Removed;
                 }),
             };
-            foreach (var dark in new[] { false, true })
+            // English light and dark; a few other languages (long words, other
+            // scripts) light, as de-1-welcome.png and so on.
+            var runs = new[] { ("en", false), ("en", true), ("de", false), ("ja", false), ("ar", false) };
+            var before = L.Code;
+            foreach (var (lang, dark) in runs)
             {
-                foreach (var (name, setup) in pages)
+                L.Use(lang);
+                foreach (var (name, make) in pages)
                 {
+                    var setup = make;
                     using (var form = new SetupForm(new Options()))
                     {
                         form.pal = dark ? Palette.Dark : Palette.Light;
@@ -68,11 +74,13 @@ namespace SidekickSetup
                         using (var g = Graphics.FromImage(bitmap))
                         {
                             form.Render(g);
-                            bitmap.Save(Path.Combine(folder, $"{name}{(dark ? "-dark" : "")}.png"), ImageFormat.Png);
+                            var prefix = lang == "en" ? "" : lang + "-";
+                            bitmap.Save(Path.Combine(folder, $"{prefix}{name}{(dark ? "-dark" : "")}.png"), ImageFormat.Png);
                         }
                     }
                 }
             }
+            L.Use(before);
         }
     }
 }

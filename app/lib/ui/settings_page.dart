@@ -8,6 +8,7 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import '../platform/app_icon.dart';
 import '../platform/autoload.dart';
+import '../platform/language.dart';
 import 'kit.dart';
 import 'permissions.dart';
 import 'widgets.dart';
@@ -277,6 +278,30 @@ class _SettingsPageState extends State<SettingsPage> {
                         ],
                       ),
                     ),
+                    _label(tr('Language')),
+                    KPanel(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: _Row(
+                        title: tr('Language'),
+                        onTap: () => chooseLanguage(context),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 180),
+                              child: Text(
+                                _languageLabel(Language.chosen),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14, color: K.muted),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.chevron_right_rounded, color: K.text),
+                          ],
+                        ),
+                      ),
+                    ),
                     _label(tr('Sound')),
                     KPanel(
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -518,6 +543,68 @@ class _AndroidBatteryRowState extends State<_AndroidBatteryRow> {
 }
 
 /// A settings row: the whole row is the target, at least 52 px tall.
+/// "Polski", or "System (Polski)" when Sidekick follows the system.
+String _languageLabel(String code) => code.isEmpty
+    ? tr('System ({name})', {'name': Language.names[Language.systemLanguage] ?? 'English'})
+    : Language.names[code] ?? 'English';
+
+/// Settings → Language: the system's, or any language Sidekick speaks, each
+/// in its own words. The app is built again in the one picked.
+Future<void> chooseLanguage(BuildContext context) async {
+  final codes = ['', ...Language.names.keys];
+  final picked = await showDialog<String>(
+    context: context,
+    builder: (context) => Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 560),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tr('Language'),
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: K.text),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: tr('Close'),
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: 12),
+                children: [
+                  for (final code in codes)
+                    _Row(
+                      title: _languageLabel(code),
+                      selected: Language.chosen == code,
+                      onTap: () => Navigator.pop(context, code),
+                      trailing: Language.chosen == code
+                          ? const Icon(Icons.check_rounded, size: 22, color: K.text)
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked != null && picked != Language.chosen) await Language.choose(picked);
+}
+
 class _Row extends StatelessWidget {
   const _Row({required this.title, this.detail, this.trailing, this.onTap, this.selected = false, this.header = false});
   final String title;
