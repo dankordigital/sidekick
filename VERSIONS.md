@@ -4,6 +4,9 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.3 · A new Mac installer window
+- The .dmg window is redesigned in Sidekick's own colours: "Install Sidekick", Sidekick → Applications on one panel, a hint for when macOS blocks it the first time (Privacy & Security → Open Anyway), and the real app on a laptop and a phone.
+
 ## 5.1.2 · Pick your language
 
 - Settings → Language: choose any of the 21 languages, or follow the
