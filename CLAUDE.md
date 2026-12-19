@@ -241,11 +241,11 @@ release. Keep this file for how things work now, not for history.
   - The Windows runner compiles C++ with `/W4 /WX`.
 - `app/macos/packaging/`: the .dmg background (1x and 2x, drawn by
   `app/tool/make_dmg_background.py` from the owner's design
-  `design/dmg/background-source.png` (gradient, header): one frosted shelf
-  holding Sidekick → Applications with a thin arrow (the gradient
-  lightened so Finder's black and white names both read), the
-  first-launch hint, and the real app on a laptop and a phone
-  (`design/dmg/screen-*.png`, CI renders) rising from the bottom; icon spots must match build.yml's create-dmg), and `pkg/`: the
+  `design/dmg/background-source.png`: its blue → violet gradient with every
+  column at one luminance, so Finder's black (light mode) and white (dark
+  mode) names both read with nothing behind them; header, Sidekick → a
+  thin arrow → Applications, the first-launch hint, and the real app on a
+  laptop and a phone (`design/dmg/screen-*.png`) rising from the bottom; icon spots must match build.yml's create-dmg), and `pkg/`: the
   .pkg installer's welcome page and corner icon (glass "sk", 1x and 2x).
   Macs get both: the .dmg (drag to Applications) and the .pkg (installs
   into /Applications). CI builds the .pkg with pkgbuild/productbuild.
