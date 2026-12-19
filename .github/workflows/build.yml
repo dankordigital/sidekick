@@ -354,8 +354,8 @@ jobs:
               rm -f "$dmg"
               if create-dmg --volname Sidekick --background build/dmg-background.tiff \
                   --window-pos 200 120 --window-size 640 453 --icon-size 112 \
-                  --icon Sidekick.app 210 168 --hide-extension Sidekick.app \
-                  --app-drop-link 430 168 "$dmg" build/dmg; then
+                  --icon Sidekick.app 210 178 --hide-extension Sidekick.app \
+                  --app-drop-link 430 178 "$dmg" build/dmg; then
                 styled=1
                 break
               fi
