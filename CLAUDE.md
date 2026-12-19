@@ -241,8 +241,8 @@ release. Keep this file for how things work now, not for history.
   - The Windows runner compiles C++ with `/W4 /WX`.
 - `app/macos/packaging/`: the .dmg background (1x and 2x, drawn by
   `app/tool/make_dmg_background.py` in Sidekick's own colours (the
-  #121212 page): the owner's header, a mid-grey rounded tile behind each
-  icon (Applications' dashed; mid grey so Finder's black (light mode) and
+  #121212 page): the owner's header, one long mid-grey rounded shelf behind
+  both icons (mid grey so Finder's black (light mode) and
   white (dark mode) names both read), a thin arrow, the first-launch hint,
   and the real app on a laptop and a phone (`design/dmg/screen-*.png`)
   rising from the bottom; icon spots must match build.yml's create-dmg), and `pkg/`: the

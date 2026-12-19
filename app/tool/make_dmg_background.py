@@ -4,10 +4,10 @@ and @2x). Run from the repo root: python3 app/tool/make_dmg_background.py
 
 In Sidekick's own colours (4.0: the #121212 page, white text, K.muted):
 the owner's header (icon, a bar, "Install Sidekick", "Drag Sidekick into
-Applications"), a rounded tile behind each icon (Applications' dashed: drop
-here) with a thin arrow between, the first-launch hint, and the real app on
+Applications"), one long rounded shelf behind both icons with a thin arrow
+between them, the first-launch hint, and the real app on
 a laptop and a phone (design/dmg/screen-*.png, CI renders) rising from the
-bottom edge. The tiles are mid grey because Finder writes the icon names in
+bottom edge. The shelf is mid grey because Finder writes the icon names in
 black (light mode) or white (dark mode) and the background can't change
 that; on this grey both read (~4.5:1 each).
 
@@ -28,7 +28,7 @@ W, H = 640, 453
 SIDEKICK, APPLICATIONS = (210, 178), (430, 178)
 PAGE = (18, 18, 18)  # Sidekick 4.0's page (ui/kit.dart K.page)
 MUTED = (161, 161, 166)  # K.muted
-TILE = (118, 118, 122)  # mid grey: black and white names both ≈ 4.5:1
+TILE = (118, 118, 122)  # the shelf, mid grey: black and white names both ≈ 4.5:1
 TILE_W, TILE_TOP, TILE_BOTTOM = 140, 110, 262
 HINT = "Blocked the first time? System Settings › Privacy & Security › Open Anyway"
 
@@ -40,31 +40,6 @@ def lum(c):
 
     r, g, b = (ch(v) for v in c[:3])
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def dashes(d, box, r, color, width, on, off):
-    """A dashed rounded rectangle."""
-    import math
-
-    x0, y0, x1, y1 = box
-    pts = []
-    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
-        pts += [(cx + r * math.cos(math.radians(a0 + 90 * i / 32)), cy + r * math.sin(math.radians(a0 + 90 * i / 32)))
-                for i in range(33)]
-    pts.append(pts[0])
-    dense = []
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        n = max(1, int(math.hypot(bx - ax, by - ay)))
-        dense += [(ax + (bx - ax) * j / n, ay + (by - ay) * j / n) for j in range(n)]
-    seg = []
-    for i, p in enumerate(dense):
-        if i % (on + off) < on:
-            seg.append(p)
-        elif seg:
-            d.line(seg, fill=color, width=width)
-            seg = []
-    if seg:
-        d.line(seg, fill=color, width=width)
 
 
 def rounded(img, radius):
@@ -101,12 +76,9 @@ def draw(s):
     d.text((x, top + P(1)), title, font=title_f, fill=white)
     d.text((x, top + P(26)), sub, font=sub_f, fill=MUTED + (255,))
 
-    # The rounded tiles behind the icons; Applications' dashed, where it goes.
-    for (cx, _), dashed in ((SIDEKICK, False), (APPLICATIONS, True)):
-        box = [P(cx - TILE_W / 2), P(TILE_TOP), P(cx + TILE_W / 2), P(TILE_BOTTOM)]
-        d.rounded_rectangle(box, radius=P(26), fill=TILE + (255,))
-        if dashed:
-            dashes(d, box, P(26), (255, 255, 255, 230), P(1.5), P(7), P(5))
+    # One long rounded shelf behind both icons.
+    d.rounded_rectangle([P(SIDEKICK[0] - TILE_W / 2), P(TILE_TOP), P(APPLICATIONS[0] + TILE_W / 2), P(TILE_BOTTOM)],
+                        radius=P(28), fill=TILE + (255,))
 
     # One thin arrow, Sidekick → Applications.
     y = P(SIDEKICK[1])
@@ -149,7 +121,7 @@ def draw(s):
 
 if __name__ == "__main__":
     t = lum(TILE)
-    print(f"tiles: white {1.05 / (t + 0.05):.2f}:1, black {(t + 0.05) / 0.05:.2f}:1")
+    print(f"shelf: white {1.05 / (t + 0.05):.2f}:1, black {(t + 0.05) / 0.05:.2f}:1")
     draw(1).save(OUT / "dmg-background.png", optimize=True)
     draw(2).save(OUT / "dmg-background@2x.png", optimize=True)
     print("written", OUT / "dmg-background.png", "and @2x")
