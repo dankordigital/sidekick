@@ -17,6 +17,11 @@ detailed developer notes; every release is in `VERSIONS.md`) and
 - Website (private repo): an XSS in the admin panel through quotes in
   wishlist emails fixed; the owner can't be locked out (trusted browsers);
   strict sessions, a panel CSP, and the local test mode can't be faked.
+- **Left for the next session:** CI was still running on commit 9840f2e
+  when the owner cleared. Once it's green, release **v5.1.4** (Build
+  workflow, `release_tag: v5.1.4`) and add its VERSIONS.md entry (Browse
+  files keeps keys and login folders private; device language always wins).
+  If CI is red, fix it first. The website zip is the owner's to upload.
 
 ## Next up (18 December 2026)
 
