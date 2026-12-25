@@ -7,9 +7,122 @@ import '../core/host.dart';
 
 /// Local file-system access used to answer peers' browse requests.
 class FileService {
-  FileService({String? home}) : _home = home ?? _defaultHome();
+  FileService({String? home, List<String> privateDirs = const []})
+    : _home = home ?? _defaultHome(),
+      _extraPrivate = privateDirs;
 
   final String _home;
+  final List<String> _extraPrivate;
+
+  // ------------------------------------------------------------ what's off limits
+
+  /// Folders a paired device may never look into, download from or write to
+  /// (Browse files), even with Files on: Sidekick's own data (this device's
+  /// private key and every other device's pairing keys), SSH and GPG keys,
+  /// cloud logins, the Mac's keychains, password stores and browsers'
+  /// profiles (saved passwords, cookies). A paired phone that's stolen, or a
+  /// device paired by mistake, gets the user's files, never the keys to
+  /// everything else.
+  late final List<String> _private = [
+    ..._extraPrivate,
+    for (final d in [
+      '.ssh',
+      '.gnupg',
+      '.aws',
+      '.azure',
+      '.kube',
+      '.docker',
+      '.config/gcloud',
+      '.password-store',
+      '.netrc',
+      '.local/share/keyrings',
+      '.mozilla',
+      '.config/google-chrome',
+      '.config/chromium',
+      '.config/BraveSoftware',
+      '.config/microsoft-edge',
+      '.config/sidekick',
+      '.local/share/dev.sidekick.sidekick',
+      'Library/Keychains',
+      'Library/Cookies',
+      'Library/Application Support/Google/Chrome',
+      'Library/Application Support/Firefox',
+      'Library/Application Support/BraveSoftware',
+      'Library/Application Support/Microsoft Edge',
+      'Library/Application Support/dev.sidekick.sidekick',
+      'Library/Containers/dev.sidekick.sidekick',
+      'Library/Safari',
+      'AppData/Roaming/Microsoft/Credentials',
+      'AppData/Local/Microsoft/Credentials',
+      'AppData/Roaming/Microsoft/Protect',
+      'AppData/Roaming/Mozilla',
+      'AppData/Local/Google/Chrome/User Data',
+      'AppData/Local/Microsoft/Edge/User Data',
+      'AppData/Local/BraveSoftware',
+      'AppData/Roaming/Sidekick',
+      'AppData/Roaming/dev.sidekick',
+      'Android/data',
+      'Android/obb',
+    ])
+      p.join(_home, d),
+  ];
+
+  /// Folders a paired device may look into but never write to: whatever is
+  /// put there runs by itself at login (Windows' Startup folder, the Mac's
+  /// LaunchAgents, Linux autostart and user services).
+  late final List<String> _noWrite = [
+    for (final d in [
+      'AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup',
+      'Library/LaunchAgents',
+      'Library/LaunchDaemons',
+      '.config/autostart',
+      '.config/systemd',
+      '.local/share/applications',
+    ])
+      p.join(_home, d),
+  ];
+
+  /// Windows and the Mac don't tell upper from lower case in paths.
+  static final bool _foldCase = Host.isWindows || Host.isMacOS;
+
+  /// [path] as it really is: absolute, `..` gone, links followed (the part
+  /// that exists; a link can't lead out of a guard).
+  static String canonical(String path) {
+    var rest = <String>[];
+    var at = p.normalize(p.absolute(path));
+    while (true) {
+      try {
+        final type = FileSystemEntity.typeSync(at, followLinks: false);
+        if (type != FileSystemEntityType.notFound) {
+          at = type == FileSystemEntityType.directory || type == FileSystemEntityType.link
+              ? Directory(at).resolveSymbolicLinksSync()
+              : File(at).resolveSymbolicLinksSync();
+          break;
+        }
+      } catch (_) {}
+      final parent = p.dirname(at);
+      if (parent == at) break;
+      rest = [p.basename(at), ...rest];
+      at = parent;
+    }
+    final full = p.normalize(p.joinAll([at, ...rest]));
+    return _foldCase ? full.toLowerCase() : full;
+  }
+
+  static bool _inside(String path, List<String> dirs) {
+    final c = canonical(path);
+    for (final d in dirs) {
+      final g = canonical(d);
+      if (c == g || p.isWithin(g, c)) return true;
+    }
+    return false;
+  }
+
+  /// Whether a paired device may list or download [path].
+  bool canRead(String path) => !_inside(path, _private);
+
+  /// Whether a paired device may put files or folders in the folder [dir].
+  bool canWrite(String dir) => !_inside(dir, _private) && !_inside(dir, _noWrite);
 
   static String _defaultHome() {
     if (Host.isAndroid) return '/storage/emulated/0';
@@ -52,6 +165,7 @@ class FileService {
     final dir = Directory(path);
     final entries = <RemoteEntry>[];
     await for (final entity in dir.list(followLinks: false).handleError((_) {})) {
+      if (!canRead(entity.path)) continue;
       try {
         final stat = await entity.stat();
         final isDir = stat.type == FileSystemEntityType.directory;
@@ -81,11 +195,17 @@ class FileService {
 /// no characters Windows forbids, no reserved device names.
 String sanitizeFileName(String name) {
   var base = name.split(RegExp(r'[\\/]')).last;
-  base = base.replaceAll(RegExp(r'[<>:"|?*\x00-\x1F]'), '_').trim();
+  // Control characters, and the invisible marks that flip text direction
+  // ("photo\u202Egpj.exe" reads as "photoexe.jpg").
+  base = base.replaceAll(RegExp('[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C]'), '');
+  base = base.replaceAll(RegExp(r'[<>:"|?*\x00-\x1F\x7F]'), '_').trim();
   base = base.replaceAll(RegExp(r'[. ]+$'), '');
   if (base.isEmpty || base == '.' || base == '..') return 'file';
   final stem = base.split('.').first.toUpperCase();
-  const reserved = {'CON', 'PRN', 'AUX', 'NUL', 'COM1', 'COM2', 'COM3', 'COM4', 'LPT1', 'LPT2', 'LPT3'};
+  final reserved = {
+    'CON', 'PRN', 'AUX', 'NUL', 'CONIN\$', 'CONOUT\$', //
+    for (var i = 0; i <= 9; i++) ...['COM$i', 'LPT$i'],
+  };
   if (reserved.contains(stem)) base = '_$base';
   if (base.length > 200) {
     final ext = p.extension(base);

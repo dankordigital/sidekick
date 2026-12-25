@@ -115,7 +115,10 @@ release. Keep this file for how things work now, not for history.
   the first of the system's languages Sidekick speaks (`pickLanguage`:
   English first means English; zh-TW/HK → zh_Hant), and follows changes
   (the app is rebuilt in it; the shell keeps its tab, so you stay in
-  Settings);
+  Settings). **The device's language always wins** (25 Dec 2026, the
+  owner's call): when it changes, a language picked in Settings is dropped
+  and the app follows the device again (`_Watcher`; only a different pick
+  counts, since Android re-sends the list on every rotation);
   `Language.available` must list exactly the files (`test/i18n_test.dart`
   checks that, placeholders and plural forms). Material's own words and
   right-to-left (Arabic) come from Sidekick's delegates there. **A new text
@@ -564,6 +567,21 @@ release. Keep this file for how things work now, not for history.
   cancel`) tells the receiver (`/v1/transfer/cancel` on an accepted offer
   → `TransferOffer.stopped`, half-sent parts deleted). Older devices get
   the single-stream upload, without resuming.
+- **Security of Browse files** (25 Dec 2026, the owner's call: "secure
+  everything"): `FileService.canRead` / `canWrite` (platform/files.dart,
+  `test/file_guard_test.dart`), checked by the server's list, download,
+  mkdir and upload-to-folder (403 "Sidekick doesn't share that folder").
+  Never readable or writable by a paired device: Sidekick's own data
+  (`getApplicationSupportDirectory`: this device's key, every pairing
+  key), SSH/GPG/cloud keys, keychains, password stores, browsers'
+  profiles; never writable: folders whose files run at login (Startup,
+  LaunchAgents, autostart, systemd user units); and no hidden (dot) file
+  is put into a browsed folder. Paths are compared after `..` and links
+  are resolved (`FileService.canonical`). File names lose direction marks
+  (U+202E…) and every Windows device name. JSON bodies and upload parts are
+  read with their limit as they arrive (no memory flood before pairing);
+  at most 10 new pairing requests a minute. Bluetooth already refuses
+  replays (timestamp + nonce).
 - **Plain-language errors** (3.0.0; a pop-up since 3.0.5, the owner's
   call): `core/errors.dart` `explainError` turns any error (an exception,
   or a message from the other device: older devices send the same words,

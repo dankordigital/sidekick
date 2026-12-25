@@ -163,8 +163,24 @@ abstract final class Language {
 class _Watcher with WidgetsBindingObserver {
   void attach() => WidgetsBinding.instance.addObserver(this);
 
+  /// The device's language changed: follow it again, even if Settings →
+  /// Language had picked one (the owner's call: the device's language
+  /// always wins).
+  /// Android sends the list again on every configuration change (turning
+  /// the phone, too), so only a different pick counts.
+  String _system = Language.systemLanguage;
+
   @override
-  void didChangeLocales(List<Locale>? locales) => Language.load();
+  void didChangeLocales(List<Locale>? locales) {
+    final now = Language.systemLanguage;
+    if (now == _system) return;
+    _system = now;
+    if (Language.chosen.isEmpty) {
+      Language.load();
+    } else {
+      Language.choose('');
+    }
+  }
 }
 
 class _WidgetsDelegate extends LocalizationsDelegate<WidgetsLocalizations> {

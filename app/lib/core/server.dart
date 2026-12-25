@@ -306,6 +306,7 @@ class SidekickServer {
   Stream<ServerEvent> get events => _events.stream;
 
   final Map<String, PairingRequest> _pending = {};
+  final List<DateTime> _pairAsks = [];
   PairingInvite? _invite;
   HttpServer? _server;
 
@@ -435,9 +436,21 @@ class SidekickServer {
 
   static Response _error(int status, String message) => _json({'error': message}, status: status);
 
+  /// A JSON request body, at most [_maxJsonBody] bytes. Read with the limit
+  /// as it comes, never whole first: pairing requests come from anyone on
+  /// the network, and a giant one mustn't fill this device's memory.
+  static const _maxJsonBody = 64 * 1024;
+
   static Future<Map<String, dynamic>> _body(Request r) async {
-    final text = await r.readAsString();
-    if (text.length > 64 * 1024) throw const FormatException('Body too large');
+    if ((int.tryParse(r.headers['content-length'] ?? '') ?? 0) > _maxJsonBody) {
+      throw const FormatException('Body too large');
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in r.read()) {
+      bytes.add(chunk);
+      if (bytes.length > _maxJsonBody) throw const FormatException('Body too large');
+    }
+    final text = utf8.decode(bytes.takeBytes(), allowMalformed: true);
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, dynamic>) throw const FormatException('Expected a JSON object');
     return decoded;
@@ -512,9 +525,14 @@ class SidekickServer {
       return _error(410, 'That QR code has expired. Show a new one and scan again.');
     }
     _pending.removeWhere((_, r) => !r.isOpen);
-    if (_pending.length >= 3 && existing == null) {
+    // Anyone on the network can ask, so asking is limited: at most 3 open at
+    // once and 10 new ones a minute (no stream of pairing pop-ups).
+    final now = DateTime.now();
+    _pairAsks.removeWhere((t) => now.difference(t) > const Duration(minutes: 1));
+    if ((_pending.length >= 3 || _pairAsks.length >= 10) && existing == null) {
       return _error(429, 'Too many pairing requests. Try again in a minute.');
     }
+    _pairAsks.add(now);
     existing?.cancelled = true;
     final request = PairingRequest(device, fingerprint: fingerprint, invite: viaInvite ? invite : null);
     _pending[device.id] = request;
@@ -737,11 +755,25 @@ class SidekickServer {
 
   // -------------------------------------------------------------- files
 
+  /// Sidekick's own keys, other apps' passwords and the like
+  /// ([FileService.canRead]): never shown to another device.
+  static Response _offLimits() => _error(403, "Sidekick doesn't share that folder, to keep this device safe.");
+
+  /// Putting a file named [name] into the browsed folder [dir]: refused in
+  /// folders whose files run by themselves ([FileService.canWrite]), and for
+  /// hidden files (a new `.zshrc` or `.bash_profile` runs in every terminal).
+  Response? _refuseWrite(String dir, String name) {
+    if (!files.canWrite(dir)) return _offLimits();
+    if (sanitizeFileName(name).startsWith('.')) return _error(400, "Sidekick doesn't put hidden files on this device.");
+    return null;
+  }
+
   Future<Response> _roots(Request r) async => _json((await files.roots()).map((e) => e.toJson()).toList());
 
   Future<Response> _list(Request r) async {
     final path = r.url.queryParameters['path'];
     if (path == null || path.isEmpty) return _error(400, 'Missing path');
+    if (!files.canRead(path)) return _offLimits();
     if (!await Directory(path).exists()) return _error(404, 'Folder not found');
     return _json((await files.list(path)).map((e) => e.toJson()).toList());
   }
@@ -756,6 +788,7 @@ class SidekickServer {
     if (clean.isEmpty || clean == '.' || clean == '..' || clean.contains(RegExp(r'[/\\:*?"<>|]'))) {
       return _error(400, 'Not a folder name');
     }
+    if (!files.canWrite(parent)) return _offLimits();
     if (!await Directory(parent).exists()) return _error(404, 'Folder not found');
     final dir = Directory(p.join(parent, clean));
     if (await dir.exists()) return _error(409, 'That folder already exists');
@@ -766,6 +799,7 @@ class SidekickServer {
   Future<Response> _download(Request r) async {
     final path = r.url.queryParameters['path'];
     if (path == null || path.isEmpty) return _error(400, 'Missing path');
+    if (!files.canRead(path)) return _offLimits();
     final file = File(path);
     if (!await file.exists()) return _error(404, 'File not found');
     final length = await file.length();
@@ -905,10 +939,13 @@ class SidekickServer {
     if ((int.tryParse(r.headers['content-length'] ?? '') ?? 0) > maxUploadPart) {
       return _error(413, 'Upload part too big');
     }
-    final body = await r
-        .read()
-        .fold<BytesBuilder>(BytesBuilder(copy: false), (b, c) => b..add(c))
-        .then((b) => b.takeBytes());
+    // Counted as it comes too: a request without a length can't send more.
+    final parts = BytesBuilder(copy: false);
+    await for (final chunk in r.read()) {
+      parts.add(chunk);
+      if (parts.length > maxUploadPart) return _error(413, 'Upload part too big');
+    }
+    final body = parts.takeBytes();
 
     // Uploads nobody finished within 10 minutes are dropped.
     final now = DateTime.now();
@@ -933,8 +970,10 @@ class SidekickServer {
       if (offset != 0) return _error(409, 'The transfer was interrupted. Send it again.');
       final dirParam = q['dir'];
       final dir = (dirParam == null || dirParam.isEmpty) ? await receiveDir() : dirParam;
-      if (dirParam != null && dirParam.isNotEmpty && !await Directory(dir).exists()) {
-        return _error(404, 'Folder not found');
+      if (dirParam != null && dirParam.isNotEmpty) {
+        final refused = _refuseWrite(dirParam, q['name'] ?? '');
+        if (refused != null) return refused;
+        if (!await Directory(dir).exists()) return _error(404, 'Folder not found');
       }
       final (ticket, refusal) = _takeTicket(r, dirParam);
       if (refusal != null) return refusal;
@@ -994,8 +1033,10 @@ class SidekickServer {
     final name = sanitizeFileName(r.url.queryParameters['name'] ?? 'file');
     final dirParam = r.url.queryParameters['dir'];
     final dir = (dirParam == null || dirParam.isEmpty) ? await receiveDir() : dirParam;
-    if (dirParam != null && dirParam.isNotEmpty && !await Directory(dir).exists()) {
-      return _error(404, 'Folder not found');
+    if (dirParam != null && dirParam.isNotEmpty) {
+      final refused = _refuseWrite(dirParam, r.url.queryParameters['name'] ?? '');
+      if (refused != null) return refused;
+      if (!await Directory(dir).exists()) return _error(404, 'Folder not found');
     }
     final (ticket, refusal) = _takeTicket(r, dirParam);
     if (refusal != null) return refusal;

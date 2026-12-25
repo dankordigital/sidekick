@@ -263,6 +263,15 @@ Problem? _fromMessage(String message, String other, {int? status}) {
       steps: [tr('Install the newest Sidekick on both devices (getsidekick.app), then try again.')],
     );
   }
+  if (has('doesn\'t share that folder') || has('doesn\'t put hidden files')) {
+    return Problem(
+      title: tr('Kept private on {name}', {'name': _name(other)}),
+      reason: has('hidden files')
+          ? tr('Sidekick doesn\'t put hidden files on another device: they can run by themselves.')
+          : tr('That folder holds keys, passwords or files that start programs, so Sidekick keeps it private.'),
+      steps: [tr('Pick another folder, like Documents or Downloads.')],
+    );
+  }
   if (has('turned that feature off') || has('hasn\'t allowed') || has('doesn\'t allow')) {
     return Problem(
       title: tr('Turned off on {name}', {'name': _name(other)}),

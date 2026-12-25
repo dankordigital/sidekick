@@ -845,7 +845,15 @@ class AppState extends ChangeNotifier {
     if (Host.isIOS) unawaited(setIosKeepAlive(keepRunning));
     if (Host.isAndroid) unawaited(AndroidBackground.keepRunning(keepRunning));
     // iOS apps can only share their own Documents folder.
-    files = Host.isIOS ? FileService(home: (await getApplicationDocumentsDirectory()).path) : FileService();
+    // Sidekick's own data (keys, paired devices, history) is never shown to
+    // another device, wherever this system keeps it.
+    final own = <String>[];
+    try {
+      own.add((await getApplicationSupportDirectory()).path);
+    } catch (_) {}
+    files = Host.isIOS
+        ? FileService(home: (await getApplicationDocumentsDirectory()).path, privateDirs: own)
+        : FileService(privateDirs: own);
     server = SidekickServer(
       identity: identity,
       self: () => me,

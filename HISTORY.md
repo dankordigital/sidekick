@@ -5,6 +5,19 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## 25 December 2026: security pass, device language always wins
+
+- App: Browse files can no longer read Sidekick's own keys, SSH/GPG/cloud
+  keys, keychains or browser profiles, nor write into login-start folders
+  or drop hidden files (`FileService.canRead`/`canWrite`, tested). Request
+  bodies are capped as they arrive; pairing requests limited to 10 a
+  minute; file names lose direction tricks.
+- App: a change of the device's language drops a language picked in
+  Settings, so the app always follows the device.
+- Website (private repo): an XSS in the admin panel through quotes in
+  wishlist emails fixed; the owner can't be locked out (trusted browsers);
+  strict sessions, a panel CSP, and the local test mode can't be faked.
+
 ## Next up (18 December 2026)
 
 - Still waiting on the owner: whether OVH offers SFTP for the website's
