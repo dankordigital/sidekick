@@ -5,6 +5,17 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## 25 December 2026: the gallery on every phone, the 404 page's videos on iPhones
+
+- App (5.1.4), from the owner's Nothing Phone: "Photos & videos" opened the
+  Files app (file_picker asks for photos + videos in a way only Files
+  answers), and Open on a received photo in Chat went to the folder it had
+  been moved out of. Now Android's photo picker, and `Galleries.kt` finds
+  the maker's gallery (Nothing, Samsung, Xiaomi, OPPO, vivo, Honor, Sony…).
+  Not tried on real phones here: only built.
+- Site: the 404 page's waves and jumping logo are looping videos, with the
+  same loops as animated pictures where autoplay is refused (Low Power Mode).
+
 ## 25 December 2026: security pass, device language always wins
 
 - App: Browse files can no longer read Sidekick's own keys, SSH/GPG/cloud

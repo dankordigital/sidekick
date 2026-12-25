@@ -236,6 +236,15 @@ release. Keep this file for how things work now, not for history.
   copies into a folder it browsed to stay there (`FileReceived.
   toReceiveFolder`). If saving fails, the file stays in the receive folder
   and the notice says why.
+  A photo's line in Chat then opens it there (`HistoryItem.gallery`; its old
+  path is gone, and opening that landed in the Files app until 5.1.4).
+- **Any maker's gallery** (5.1.4, `Galleries.kt`; the owner's Nothing Phone):
+  few of them declare CATEGORY_APP_GALLERY, so Sidekick asks which apps can
+  show a photo and takes the user's default, else the maker's own (a system
+  app that isn't Google's and is named like a gallery), else a list of known
+  ones (also in the manifest's `<queries>`: keep the two the same), never the
+  Files app. Picking photos to send uses Android's photo picker (`pickMedia`,
+  `Gallery.pick`), not file_picker, which opens Files for photos + videos.
 - Native code:
   - `app/ios/Runner/SidekickBLE.swift` and `app/macos/Runner/SidekickBLE.swift`
     must stay **identical** (copy one to the other after any edit).

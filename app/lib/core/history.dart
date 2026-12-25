@@ -25,6 +25,7 @@ class HistoryItem {
     this.name,
     this.size,
     this.path,
+    this.gallery,
     this.text,
   });
 
@@ -74,6 +75,10 @@ class HistoryItem {
   final int? size;
   String? path;
 
+  /// Set when a phone moved it into Photos / the gallery: where it is there
+  /// (Android), or '' when only that is known.
+  String? gallery;
+
   /// A link's or note's text.
   final String? text;
 
@@ -89,6 +94,7 @@ class HistoryItem {
     if (name != null) 'name': name,
     if (size != null) 'size': size,
     if (path != null) 'path': path,
+    if (gallery != null) 'gallery': gallery,
     if (text != null) 'text': text,
   };
 
@@ -106,6 +112,7 @@ class HistoryItem {
       name: json['name'] as String?,
       size: json['size'] as int?,
       path: json['path'] as String?,
+      gallery: json['gallery'] as String?,
       text: json['text'] as String?,
     );
   }
@@ -170,6 +177,14 @@ class History {
     final list = _byDevice.putIfAbsent(item.device, () => []);
     list.add(item);
     if (list.length > perDevice) list.removeRange(0, list.length - perDevice);
+    _changed(item.device);
+  }
+
+  /// [item]'s file went to Photos / the gallery, at [uri] when that's known.
+  void movedToGallery(HistoryItem item, String? uri) {
+    item
+      ..path = null
+      ..gallery = uri ?? '';
     _changed(item.device);
   }
 

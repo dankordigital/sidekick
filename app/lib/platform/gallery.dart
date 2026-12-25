@@ -53,10 +53,27 @@ abstract final class Gallery {
     }
   }
 
-  /// Opens Photos / the gallery, at [uri] if it's known.
-  static Future<void> open([String? uri]) async {
+  /// Photos and videos to send, from Android's photo picker (Galleries.kt):
+  /// file_picker asks for both kinds in a way that opens the Files app. Null
+  /// when this device has no such picker.
+  static Future<List<File>?> pick() async {
+    if (!Host.isAndroid) return null;
     try {
-      await _channel.invokeMethod('openGallery', {'uri': ?uri});
+      final paths = await _channel.invokeListMethod<String>('pickMedia');
+      return [for (final path in paths ?? const <String>[]) File(path)];
+    } on PlatformException catch (e) {
+      debugPrint('Sidekick: pickMedia: $e');
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Opens Photos / the gallery, at [uri] if it's known (or, on Android, at
+  /// what Sidekick saved there as [name]).
+  static Future<void> open([String? uri, String? name]) async {
+    try {
+      await _channel.invokeMethod('openGallery', {'uri': ?uri, 'name': ?name});
     } catch (e) {
       debugPrint('Sidekick: openGallery: $e');
     }

@@ -171,8 +171,11 @@ class MainActivity : FlutterActivity() {
                             result.success(null)
                         }
                         "openGallery" -> {
-                            openGallery(call.argument<String>("uri"))
+                            Galleries.open(this, call.argument<String>("uri"), call.argument<String>("name"))
                             result.success(null)
+                        }
+                        "pickMedia" -> Galleries.pick(this) { files, why ->
+                            if (files != null) result.success(files) else result.error("picker", why, null)
                         }
                         "cancelOffer" -> {
                             Notifications.cancel(this, call.argument<String>("id") ?: "")
@@ -246,6 +249,12 @@ class MainActivity : FlutterActivity() {
         val reply = photosReply
         photosReply = null
         reply?.invoke(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+    }
+
+    @Deprecated("FlutterActivity isn't a ComponentActivity: no result contracts here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == Galleries.REQUEST_PICK) Galleries.onResult(this, resultCode, data)
     }
 
     override fun onDestroy() {
@@ -480,7 +489,8 @@ class MainActivity : FlutterActivity() {
     private fun openFolder(folder: String) {
         val root = Environment.getExternalStorageDirectory().absolutePath
         val docs = "com.android.externalstorage.documents"
-        val uri = if (folder.startsWith("$root/") && !folder.startsWith("$root/Android/")) {
+        // A folder that isn't there would open Files at the top of the phone.
+        val uri = if (folder.startsWith("$root/") && !folder.startsWith("$root/Android/") && File(folder).isDirectory) {
             DocumentsContract.buildDocumentUri(docs, "primary:" + folder.removePrefix("$root/"))
         } else {
             DocumentsContract.buildDocumentUri(docs, "primary:" + Environment.DIRECTORY_DOWNLOADS)
@@ -493,18 +503,6 @@ class MainActivity : FlutterActivity() {
         } catch (e: ActivityNotFoundException) {
             open(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
         }
-    }
-
-    /** The gallery at [uri] (a photo or video Sidekick put there), or just the gallery. */
-    private fun openGallery(uri: String?) {
-        try {
-            if (uri != null) {
-                open(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                return
-            }
-        } catch (e: ActivityNotFoundException) {
-        }
-        open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY))
     }
 
     private fun permissions(): Map<String, Boolean> = mapOf(

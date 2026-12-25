@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../core/host.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/text_message.dart';
+import '../platform/gallery.dart';
 import 'app_theme.dart';
 import 'files_page.dart';
 import 'kit.dart';
@@ -571,7 +573,10 @@ class _ItemCardState extends State<_ItemCard> {
           ),
           const SizedBox(height: 10),
           Text(item.fromMe ? tr('Sent') : tr('Received'), style: small?.copyWith(fontSize: 13)),
-          if (path != null) ...[
+          if (_inGallery) ...[
+            const SizedBox(height: 10),
+            _Pill(label: tr('Open'), dark: item.fromMe, onTap: _openInGallery),
+          ] else if (path != null) ...[
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -585,6 +590,20 @@ class _ItemCardState extends State<_ItemCard> {
         ];
     }
   }
+
+  /// A photo or video that's in Photos / the gallery now. Lines from before
+  /// 5.1.4 only have the place it was moved from.
+  bool get _inGallery {
+    if (item.gallery != null) return true;
+    final path = item.path;
+    return Gallery.supported &&
+        !item.fromMe &&
+        path != null &&
+        Gallery.kindOf(path, android: Host.isAndroid) != null &&
+        !File(path).existsSync();
+  }
+
+  Future<void> _openInGallery() => Gallery.open(item.gallery, item.name);
 
   Future<void> _openFile(String path) async {
     // Computers open it in its app; phones show it in Files.
@@ -605,12 +624,13 @@ class _ItemCardState extends State<_ItemCard> {
     final open = switch (i.kind) {
       HistoryKind.link => () => launchUrl(linkIn(i.text ?? '')!, mode: LaunchMode.externalApplication),
       HistoryKind.note => null,
+      _ when _inGallery => _openInGallery,
       _ => i.path == null ? null : () => _openFile(i.path!),
     };
     final options = <(String, IconData, VoidCallback?)>[
       (tr('Open'), Icons.open_in_new_rounded, open),
       (tr('Copy'), Icons.copy_rounded, () => Clipboard.setData(ClipboardData(text: copyText))),
-      if (i.kind != HistoryKind.note && i.kind != HistoryKind.link)
+      if (i.kind != HistoryKind.note && i.kind != HistoryKind.link && !_inGallery)
         (revealLabel, Icons.folder_open_rounded, i.path == null ? null : () => revealInFolder(i.path!)),
       if (i.kind == HistoryKind.note || i.kind == HistoryKind.link)
         (tr('Send again'), Icons.refresh_rounded, () => widget.state.sendText(widget.device, i.text ?? '')),

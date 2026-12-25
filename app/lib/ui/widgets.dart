@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../core/errors.dart';
 import '../core/models.dart';
+import '../platform/gallery.dart';
 import '../platform/system_settings.dart';
 import 'devices_page.dart';
 import 'direct_wifi.dart';
@@ -848,6 +849,9 @@ Future<List<File>> pickFiles(BuildContext context, {required String title, bool 
   final type = media ? FileType.media : FileType.any;
   if (debugPickFiles case final pick?) return pick(media: media);
   try {
+    if (media) {
+      if (await Gallery.pick() case final photos?) return photos;
+    }
     await prepareFilePicker();
     final picked = await FilePicker.pickFiles(dialogTitle: title, type: type);
     return [

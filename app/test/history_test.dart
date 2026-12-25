@@ -4,6 +4,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sidekick/core/history.dart';
 
 void main() {
+  test('a photo that went to the gallery is remembered there, not where it was', () async {
+    final dir = await Directory.systemTemp.createTemp('sk-gallery');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/history.json');
+    final h = History(file);
+    final photo = HistoryItem.file(device: 'mac', fromMe: false, name: 'IMG_1.jpg', path: '/r/IMG_1.jpg');
+    final other = HistoryItem.file(device: 'mac', fromMe: false, name: 'IMG_2.jpg', path: '/r/IMG_2.jpg');
+    h
+      ..add(photo)
+      ..add(other)
+      ..movedToGallery(photo, 'content://media/external_primary/images/media/7')
+      ..movedToGallery(other, null);
+    await h.save();
+    await h.dispose();
+    final again = History(file);
+    await again.load();
+    final [a, b] = again.forDevice('mac');
+    expect((a.path, a.gallery), (null, 'content://media/external_primary/images/media/7'));
+    // iPhones don't say where: known to be in Photos all the same.
+    expect((b.path, b.gallery), (null, ''));
+    await again.dispose();
+  });
+
   group('sixDigitCode', () {
     test('finds 6-digit verification codes', () {
       expect(sixDigitCode('482913'), '482913');

@@ -2120,9 +2120,14 @@ class AppState extends ChangeNotifier {
           ..localPath = file.path;
         transfers.insert(0, transfer);
         if (transfers.length > 50) transfers.removeLast();
-        _record(
-          HistoryItem.file(device: from.id, fromMe: false, name: p.basename(file.path), size: size, path: file.path),
+        final item = HistoryItem.file(
+          device: from.id,
+          fromMe: false,
+          name: p.basename(file.path),
+          size: size,
+          path: file.path,
         );
+        _record(item);
         if (screenshot) {
           _notices.add(Notice(tr('Screenshot from {name}', {'name': from.name}), revealPath: file.path));
           unawaited(
@@ -2135,6 +2140,7 @@ class AppState extends ChangeNotifier {
               transfer,
               file,
               tr('Received {file} from {name}', {'file': p.basename(file.path), 'name': from.name}),
+              item,
             ),
           );
         } else {
@@ -2175,14 +2181,16 @@ class AppState extends ChangeNotifier {
 
   /// Moves a photo or video that arrived on this phone into Photos / the
   /// gallery. If that fails it stays in the receive folder, and the notice
-  /// ([what] happened) says why.
-  Future<void> _toGallery(Transfer transfer, File file, String what) async {
+  /// ([what] happened) says why. [item] is its line in Chat, which then opens
+  /// it there too.
+  Future<void> _toGallery(Transfer transfer, File file, String what, [HistoryItem? item]) async {
     final (:why, :uri) = await Gallery.save(file);
     if (why == null) {
       transfer
         ..localPath = null
         ..inGallery = true
         ..galleryUri = uri;
+      if (item != null) history.movedToGallery(item, uri);
       notifyListeners();
       _notices.add(
         Notice(tr('{what}. It\'s in {name}.', {'what': what, 'name': Gallery.name}), inGallery: true, galleryUri: uri),
