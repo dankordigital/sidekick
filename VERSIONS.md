@@ -4,6 +4,11 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.4 · Your own gallery, on every Android phone
+- **Photos & videos opens your photos,** not the Files app: Android's own photo picker, with your albums, on every make of phone.
+- **Open on a received photo or video in Chat** shows it in the gallery (Photos on iPhone). It used to open the folder it had been moved out of.
+- Sidekick finds the phone's gallery whoever made it: your default app, else the maker's own (Nothing, Samsung, Xiaomi, OPPO, realme, OnePlus, vivo, Honor, Huawei, Motorola, Sony, ASUS, TECNO…).
+
 ## 5.1.3 · A new Mac installer window
 - The .dmg window is redesigned in Sidekick's own colours: "Install Sidekick", Sidekick → Applications on one panel, a hint for when macOS blocks it the first time (Privacy & Security → Open Anyway), and the real app on a laptop and a phone.
 
