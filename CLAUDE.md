@@ -243,7 +243,8 @@ release. Keep this file for how things work now, not for history.
   show a photo and takes the user's default, else the maker's own (a system
   app that isn't Google's and is named like a gallery), else a list of known
   ones (also in the manifest's `<queries>`: keep the two the same), never the
-  Files app. Picking photos to send uses Android's photo picker (`pickMedia`,
+  Files app (nor Files by Google, which plays videos and had taken the
+  owner's .mp4s: a video opens in the photos' gallery when that plays it). Picking photos to send uses Android's photo picker (`pickMedia`,
   `Gallery.pick`), not file_picker, which opens Files for photos + videos.
 - Native code:
   - `app/ios/Runner/SidekickBLE.swift` and `app/macos/Runner/SidekickBLE.swift`

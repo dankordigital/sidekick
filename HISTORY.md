@@ -12,7 +12,8 @@ detailed developer notes; every release is in `VERSIONS.md`) and
   answers), and Open on a received photo in Chat went to the folder it had
   been moved out of. Now Android's photo picker, and `Galleries.kt` finds
   the maker's gallery (Nothing, Samsung, Xiaomi, OPPO, vivo, Honor, Sony…).
-  Not tried on real phones here: only built.
+  The owner tried it on 26 Dec: picking and opening a .png work; an .mp4
+  opened in a Files app, so videos now go where photos do (5.1.5).
 - Site: the 404 page's waves and jumping logo are looping videos, with the
   same loops as animated pictures where autoplay is refused (Low Power Mode).
 

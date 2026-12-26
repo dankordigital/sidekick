@@ -48,6 +48,9 @@ object Galleries {
     )
     private val sounds = Regex("gallery|album|photo", RegexOption.IGNORE_CASE)
 
+    /** File managers: many play videos too ("Files by Google"), and may even be the default for them. */
+    private val files = Regex("documentsui|nbu\\.files|myfiles|filemanager|fileexplorer|file\\.explorer", RegexOption.IGNORE_CASE)
+
     private fun viewing(mime: String) = Intent(Intent.ACTION_VIEW)
         .addCategory(Intent.CATEGORY_DEFAULT)
         .setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, mime)
@@ -57,10 +60,15 @@ object Galleries {
         val pm = context.packageManager
         val apps = pm.queryIntentActivities(intent, 0).filter {
             val name = it.activityInfo.packageName
-            // Never the Files app: that's what this is here to avoid.
-            name != context.packageName && !name.contains("documentsui")
+            // Never a Files app: that's what this is here to avoid.
+            name != context.packageName && !files.containsMatchIn(name)
         }
         fun ResolveInfo.name() = activityInfo.packageName
+        // A video opens where photos do, when that gallery plays it: it was saved next to them.
+        if (intent.type?.startsWith("video/") == true) {
+            val photos = choose(context, viewing("image/*"))
+            if (photos != null && apps.any { it.name() == photos }) return photos
+        }
         // The user's own choice ("Always") wins; with none, this is Android's chooser, which isn't in the list.
         val default = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.name()
         if (default != null && apps.any { it.name() == default }) return default

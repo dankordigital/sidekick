@@ -4,6 +4,9 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.1.5 · Videos open in the gallery too
+- **Open on a received video** (Android) shows it in the same gallery as your photos, never in a file manager.
+
 ## 5.1.4 · Your own gallery, on every Android phone
 - **Photos & videos opens your photos,** not the Files app: Android's own photo picker, with your albums, on every make of phone.
 - **Open on a received photo or video in Chat** shows it in the gallery (Photos on iPhone). It used to open the folder it had been moved out of.
