@@ -1,5 +1,5 @@
 SIDEKICK PRIVACY POLICY
-Effective 5 October 2026 (updated 9 December 2026 for Sidekick 5.1)
+Effective 5 October 2026 (updated 30 December 2026)
 
 THE SHORT VERSION
 
@@ -167,10 +167,11 @@ private file on our web host (OVHcloud) and used only to email you: once
 to say we got it, and once each time a new version of Sidekick is out,
 with your own access code for the downloads (we also get a short note at
 our own mailbox about each new sign-up). They're never shared or sold.
-Every email has a link that removes your address at once, or reply to it
-and ask. To stop the form being abused, a scrambled (hashed) form of your
-IP address is kept for one hour; the web host also keeps ordinary server
-logs.
+A copy of what we sent you is kept for 90 days, so we can help if you
+write to us; leaving the wishlist deletes it. Every email has a link that
+removes your address at once, or reply to it and ask. To stop the form
+being abused, a scrambled (hashed) form of your IP address is kept for one
+hour; the web host also keeps ordinary server logs.
 
 Visits. The home page counts its visits: per day, how many times it was
 opened, how many different visitors that was (each kept only as a short
@@ -202,6 +203,11 @@ code unlocked this browser (signed, for a year). A personal code sent to
 you by email is kept with your email address, to send you the same one
 again. To stop guessing, a scrambled code of your IP address is kept for
 15 minutes after a wrong code.
+
+Emails to us. If you write to info@getsidekick.app, your email and our
+answers stay in our mailbox at OVHcloud, with a private copy on the
+website's hosting so we can read and answer them in our own mail app.
+They're used only to help you, never shared, and deleted if you ask.
 
 Apart from those two cookies, the website uses no cookies and no third-party
 analytics. It remembers your light or
