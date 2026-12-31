@@ -146,15 +146,20 @@ class Updater {
 set -e
 while kill -0 $pid 2>/dev/null; do sleep 0.3; done
 mnt=\$(mktemp -d)
+# Whatever goes wrong below, Sidekick is put back and opened again.
+finish() {
+  hdiutil detach "\$mnt" -quiet 2>/dev/null || true
+  if [ -d "$bundle.old" ] && [ ! -d "$bundle/Contents" ]; then rm -rf "$bundle"; mv "$bundle.old" "$bundle"; fi
+  open "$bundle"
+}
+trap finish EXIT
 hdiutil attach -nobrowse -readonly -mountpoint "\$mnt" "${dmg.path}" >/dev/null
 app=\$(ls -d "\$mnt"/*.app | head -n 1)
 rm -rf "$bundle.old"
 mv "$bundle" "$bundle.old"
 ditto "\$app" "$bundle" || { rm -rf "$bundle"; mv "$bundle.old" "$bundle"; }
 xattr -cr "$bundle" 2>/dev/null || true
-hdiutil detach "\$mnt" -quiet || true
 rm -rf "$bundle.old"
-open "$bundle"
 ''';
     await _runAfterQuit(script);
   }
@@ -164,10 +169,11 @@ open "$bundle"
         '''
 set -e
 while kill -0 $pid 2>/dev/null; do sleep 0.3; done
+# Whatever goes wrong below, Sidekick is opened again.
+trap 'nohup "$path" >/dev/null 2>&1 &' EXIT
 cp "${update.path}" "$path.new"
 chmod +x "$path.new"
 mv -f "$path.new" "$path"
-nohup "$path" >/dev/null 2>&1 &
 ''';
     await _runAfterQuit(script);
   }
