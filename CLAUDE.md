@@ -36,6 +36,8 @@ wasn't loaded:
 - `/safetycheck website|app|all`: find and fix holes and bugs.
 - `/newversion …` or `/update …`: build and release those changes.
 - `/make …`: make anything described (a picture, poster, page…) and send it.
+- `/help …` or `/ask …`: answer a question; look things up, change nothing.
+  (Some Claude apps open their own help for `/help`: `/ask` always works.)
 
 ## Layout
 
