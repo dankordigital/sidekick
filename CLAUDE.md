@@ -25,6 +25,17 @@ file so it isn't loaded into every session (the owner's call, to save
 tokens): read it only when releasing or when asked what changed in a
 release. Keep this file for how things work now, not for history.
 
+## The owner's commands
+
+Made by the owner on 31 Dec 2026, in `.claude/skills/`. When a message
+starts with one of these, follow its file, even if the command itself
+wasn't loaded:
+
+- `/advertisement [idea]`: a video ad; ask for the voiceover when needed.
+- `/post X` or `/post Instagram`: square images and a caption.
+- `/safetycheck website|app|all`: find and fix holes and bugs.
+- `/newversion …` or `/update …`: build and release those changes.
+
 ## Layout
 
 - `app/lib/app_state.dart`: the app's state (paired and nearby devices,
