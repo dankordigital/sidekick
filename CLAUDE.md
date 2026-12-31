@@ -35,6 +35,7 @@ wasn't loaded:
 - `/post X` or `/post Instagram`: square images and a caption.
 - `/safetycheck website|app|all`: find and fix holes and bugs.
 - `/newversion …` or `/update …`: build and release those changes.
+- `/make …`: make anything described (a picture, poster, page…) and send it.
 
 ## Layout
 
