@@ -29,5 +29,5 @@ No platform given: ask which. No topic: why Sidekick is worth getting.
 
 - **Only what's true today.** Check `CLAUDE.md` for what the app does, and the live website for whether Sidekick is out, coming soon or needs a code. Never state a price or a date the owner hasn't given. Test that what the post links to works (the wishlist form, the demo).
 - **Send the finished pictures and text first.** Publish only after a clear yes to that post; for a set time, use a timer plus a backup.
-- **Publishing:** Instagram and Reddit through Composio. X charges for that, so give the owner a ready-filled link instead (`https://x.com/intent/post?text=…`) and let them add the pictures.
+- **Publishing:** PostDovo (connector, since 1 Jan 2027) for Instagram, TikTok, YouTube and X; Composio for Reddit only. The same accounts are still in Composio too, so look at what's already up before posting. PostDovo: up to 10 posts a day per platform, videos up to 100 MB, Instagram and TikTok carousels of 4 to 10 pictures. YouTube videos come out private unless its publishing defaults say public: check after posting. X costs PostDovo credits (150 text, 300 with a picture or video, 200 more with a link): say the price first, or give the owner a ready-filled link (`https://x.com/intent/post?text=…`).
 - Instagram wants AI-made realistic voices or pictures marked as such: do it.
