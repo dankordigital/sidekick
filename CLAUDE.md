@@ -32,7 +32,8 @@ starts with one of these, follow its file, even if the command itself
 wasn't loaded:
 
 - `/advertisement [idea]`: a video ad; ask for the voiceover when needed.
-- `/post X` or `/post Instagram`: square images and a caption.
+- `/post X`, `/post Instagram` or `/post Reddit`: pictures and a caption, or
+  a text post that fits one subreddit's rules.
 - `/safetycheck website|app|all`: find and fix holes and bugs.
 - `/newversion …` or `/update …`: build and release those changes.
 - `/make …`: make anything described (a picture, poster, page…) and send it.

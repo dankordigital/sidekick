@@ -1,20 +1,33 @@
 ---
 name: post
-description: Make a set of square images and a caption for a post about why Sidekick is worth getting. Use when the owner sends /post X or /post Instagram.
-argument-hint: "[X or Instagram] [topic]"
+description: Make a ready-to-publish post about Sidekick for X, Instagram or Reddit, with pictures and text. Use when the owner sends /post X, /post Instagram or /post Reddit, with or without a topic.
+argument-hint: "[X, Instagram or Reddit] [topic or subreddit]"
 ---
 
-Make a ready-to-post set of images for: $ARGUMENTS
+Make a ready-to-publish post for: $ARGUMENTS
 
-No platform given: make it for both. No topic: why Sidekick is worth getting.
+No platform given: ask which. No topic: why Sidekick is worth getting.
 
-- **X:** 4 images (its limit), 1080×1080, that also work as a 2×2 grid. Caption under 280 characters.
-- **Instagram:** a carousel of 5 to 7 images, 1080×1080. The first is a hook that makes you swipe, the last is the icon and getsidekick.app. Caption with up to 5 hashtags; links don't work in captions, so say "link in bio".
+## X and Instagram: pictures and a caption
 
-How:
+- **X:** 4 or 5 images, 1080×1080 (made at double size). The feed may cut them to a wide strip, so keep the words in the middle 55% of the height. Text under 280 characters that ends with a question anyone can answer. No hashtags; the address goes on the last picture, not in the text.
+- **Instagram:** 5 to 7 images to swipe through, 1080×1080, JPEG for publishing. The first is a hook, the last is the icon and getsidekick.app. Up to 5 hashtags; say "link in bio".
 
-1. One idea per image, a headline of at most 7 words, and one picture: the real app's screens (CI's renders, see `CLAUDE.md`), never a made-up screen. Good reasons: no more emailing yourself files, works without the internet, no account, encrypted, full quality, any size, phone controls the computer, Ping finds the phone, Windows, Mac, Linux, Android and iPhone.
-2. Sidekick's look: #121212 page, #1c1c1c panels, Inter, white pills, one app colour per image, the "sk" icon. A set should look like a set, but not the same layout repeated.
-3. Only what the app does today. No invented numbers, reviews or users, and nothing false about other apps. Downloads need an access code at the moment: check whether that's still so, and don't say "free" while it is.
-4. Build them as HTML, render with Chromium at exactly the size above, and look at every image, also shrunk to phone size.
-5. Send all the images in order, then the caption in a block to copy, and alt text for each image. You can't post them yourself: the owner does.
+1. One idea per image, a headline of at most 7 words, and one picture: the app's real screens (CI's renders, or sharper captures of the website's demo), never a made-up one.
+2. Sidekick's look: near-black, Inter, white pills, one app colour glowing per image, the "sk" icon. A set should look like a set, but not the same layout repeated.
+3. Build them as HTML, render with Chromium, and look at every image, also small and cropped the way the feed does it.
+
+## Reddit: a text post for one community at a time
+
+1. **Check the account first** (Composio): age, karma, and whether the last posts are visible (`removed_by_category` empty). If the last one was hidden or the account is under a week old, don't publish: write the post, say why it waits, and suggest helpful comments to build karma.
+2. **Read that subreddit's rules and labels now**, they change. Promotion banned, AI-written posts banned, or karma or age too low: say so and suggest another. Never work around a rule or a filter.
+3. **One subreddit per post and every few days**, each written fresh for that community. Never the same text in several.
+4. **Write like a person who made something:** a plain title without hype, the problem, what it does in a few bullets, what it does NOT do, where it stands, the demo link and the site, then a real question. Use "we" and say we make it. Never invent a personal story, users or numbers.
+5. After publishing, check that others can see it. If Reddit hid it, stop, tell the owner, and give them a short message for the moderators.
+
+## Always
+
+- **Only what's true today.** Check `CLAUDE.md` for what the app does, and the live website for whether Sidekick is out, coming soon or needs a code. Never state a price or a date the owner hasn't given. Test that what the post links to works (the wishlist form, the demo).
+- **Send the finished pictures and text first.** Publish only after a clear yes to that post; for a set time, use a timer plus a backup.
+- **Publishing:** Instagram and Reddit through Composio. X charges for that, so give the owner a ready-filled link instead (`https://x.com/intent/post?text=…`) and let them add the pictures.
+- Instagram wants AI-made realistic voices or pictures marked as such: do it.
