@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:web_socket_channel/io.dart';
 
-import '../platform/hotspot.dart';
+import 'direct_link.dart';
 import 'ble_protocol.dart';
 import 'crypto.dart';
 import 'models.dart';

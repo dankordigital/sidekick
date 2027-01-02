@@ -1,4 +1,9 @@
 # Built from an already-made root (package.sh passes _sidekick_root).
+# Nothing stripped: the command line is a Dart program, whose code goes
+# missing when rpmbuild strips it.
+%global debug_package %{nil}
+%global __os_install_post %{nil}
+
 Name:           sidekick
 Version:        @VERSION@
 Release:        1

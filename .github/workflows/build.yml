@@ -620,15 +620,85 @@ jobs:
 
       - run: flutter pub get
       - run: flutter build linux --release --build-name=${{ steps.version.outputs.version }} --build-number=${{ github.run_number }}
+      - run: tool/build_cli.sh "${{ steps.version.outputs.version }}"
       - name: Package for every distribution
         run: |
           packaging/linux/package.sh "${{ steps.version.outputs.version }}"
           # One PKGBUILD in the release (it covers both machines).
           if [ "${{ matrix.arch }}" != x64 ]; then rm -f build/dist/PKGBUILD; fi
+      # The command line has to survive being packaged (rpmbuild used to
+      # strip programs), and `sidekick <command>` has to reach it.
+      - name: Try the command line from the .deb and the .rpm
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          mkdir -p "$RUNNER_TEMP/rpm" && (cd "$RUNNER_TEMP/rpm" && rpm2cpio "$GITHUB_WORKSPACE"/app/build/dist/Sidekick-*.rpm | cpio -idm --quiet)
+          test "$("$RUNNER_TEMP/rpm/opt/sidekick/sidekick-command" --version)" = "sidekick $v"
+          sudo apt-get install -y -q ./build/dist/Sidekick-*.deb
+          test "$(sidekick --version)" = "sidekick $v"
+          sidekick devices
 
       - uses: actions/upload-artifact@v4
         with:
           name: sidekick-linux-${{ matrix.arch }}
+          path: app/build/dist/*
+          if-no-files-found: error
+
+  # The command line for Mac and Windows (Linux's is built with its
+  # packages): one file, `sidekick`, no app needed. The Intel Mac's may fail
+  # without holding up a release.
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-Apple-silicon
+            runner: macos-latest
+          - name: macos-Intel
+            runner: macos-15-intel
+          - name: windows-x64
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.name == 'macos-Intel' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Work out the version
+        id: version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"
+          elif [[ "$RELEASE_TAG" == v* ]]; then v="${RELEASE_TAG#v}"
+          else v="$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: flutter pub get
+      - run: tool/build_cli.sh "${{ steps.version.outputs.version }}"
+      - name: Package it
+        run: |
+          mkdir -p build/dist
+          out="$PWD/build/dist/sidekick-cli-${{ steps.version.outputs.version }}-${{ matrix.name }}"
+          cd build/cli/bundle/bin
+          ls -l
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a "$(cygpath -w "$out.zip")" sidekick.exe > /dev/null
+          else
+            # Apple silicon only runs signed code (ad hoc, like the app).
+            codesign --force --sign - sidekick
+            ./sidekick --version
+            tar -czf "$out.tar.gz" sidekick
+          fi
+          ./sidekick devices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sidekick-cli-${{ matrix.name }}
           path: app/build/dist/*
           if-no-files-found: error
 
@@ -637,7 +707,7 @@ jobs:
       startsWith(github.ref, 'refs/tags/v') ||
       github.event_name == 'release' ||
       (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
-    needs: [test, windows, android, macos, ios, linux]
+    needs: [test, windows, android, macos, ios, linux, cli]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -665,5 +735,7 @@ jobs:
             **Linux (x64 and ARM64, any distribution):** the **AppImage** runs everywhere: download it, make it executable (`chmod +x Sidekick-*.AppImage`, or Properties → Allow executing) and open it. Or install a package: **Debian, Ubuntu, Mint, Pop!_OS** the `.deb` (`sudo apt install ./Sidekick-*.deb`); **Fedora, openSUSE, RHEL** the `.rpm` (`sudo dnf install ./Sidekick-*.rpm`); **Arch, Manjaro, EndeavourOS** the `PKGBUILD` (in its folder: `makepkg -si`); anything else, the `.tar.gz` (unpack, run `sidekick`). For remote control install `xdotool` (X11) or `ydotool` (Wayland); notifications use `notify-send`.
 
             **iPhone/iPad (iOS 15+):** install [AltStore](https://altstore.io) or [SideStore](https://sidestore.io) once, then add this source in it: `https://github.com/${{ github.repository }}/releases/latest/download/altstore.json` and tap **Sidekick → Install**. New versions then show up as updates. (Or install the `.ipa` below with [Sideloadly](https://sideloadly.io).)
+
+            **Command line:** `sidekick send photo.jpg "Pixel 9"` and more, without the app and on computers with no screen. The Linux packages above include it; on its own, take the **sidekick-cli** file for your system, unpack it and run `sidekick --help`. (Mac: first `xattr -d com.apple.quarantine sidekick`, as it isn't notarized yet.)
 
             Windows may show "Windows protected your PC" because the installer isn't code-signed yet. Click **More info → Run anyway**.

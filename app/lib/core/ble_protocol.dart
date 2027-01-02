@@ -25,14 +25,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:bluetooth_low_energy/bluetooth_low_energy.dart' show UUID;
-
 import 'crypto.dart';
-
-final bleServiceUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a00');
-final bleRxUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a01');
-final bleTxUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a02');
-final bleInfoUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a03');
 
 /// The name iPhones and Macs advertise, so they can be recognized even when
 /// a scanner doesn't get the service id.

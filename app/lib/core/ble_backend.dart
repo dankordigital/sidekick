@@ -7,6 +7,11 @@ import 'package:flutter/services.dart';
 import 'ble_protocol.dart';
 import 'host.dart';
 
+final bleServiceUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a00');
+final bleRxUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a01');
+final bleTxUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a02');
+final bleInfoUuid = UUID.fromString('7c3e9a52-8b1f-4c2d-9e6a-3f5d1b2c4a03');
+
 /// What a Bluetooth radio role can do right now.
 enum BleRadio { unknown, on, off, unauthorized, unsupported }
 

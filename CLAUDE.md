@@ -341,6 +341,22 @@ wasn't loaded:
   `SKIP_APPIMAGE=1` for a quick local check. CI's `linux` job is a matrix
   (ubuntu-22.04 x64, ubuntu-22.04-arm arm64; arm64 may fail without
   blocking a release). Bluetooth isn't offered on Linux.
+- **Command line** (5.2.0; asked for on TikTok): `app/bin/sidekick.dart` and
+  `lib/cli/` (`cli.dart` the commands, `store.dart` its key and pairings,
+  `network.dart` the sweep and announcements). Pure Dart: **nothing in
+  `core/` that it uses (client, server, crypto, trust, models, discovery) nor
+  `platform/files.dart` may import Flutter** (`core/direct_link.dart` and
+  `core/input.dart` hold the shared types for that reason). It's a device of
+  its own ("vm (terminal)"), with its own identity in `~/.config/sidekick-cli`
+  (Mac `~/Library/Application Support/Sidekick CLI`, Windows `%APPDATA%\Sidekick
+  CLI`), which the app's Browse files refuses, and its own port 53319, so it
+  runs beside the app. It shares no files and takes no input; text from
+  others is printed without control characters (`printable`). English only.
+  Built by `tool/build_cli.sh V` (`dart build cli`; `dart compile` refuses the
+  app's build hooks). Linux packages carry it as `sidekick-cli`, and
+  `packaging/linux/sidekick-command` (`/usr/bin/sidekick`, the AppImage's
+  AppRun) picks: no arguments the app, a command the command line. CI's `cli`
+  job makes the Mac and Windows files. Tests: `test/cli_test.dart`.
 - **Updates** (5.1, the owner's call: automatic): `core/updates.dart`
   (`Release`, which file each install takes; tested) and
   `platform/updater.dart` (GitHub's `releases/latest`, download, install:

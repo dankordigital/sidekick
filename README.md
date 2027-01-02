@@ -24,6 +24,21 @@ Download both from the [**Releases** page](https://github.com/dankordigital/side
 
 Every push also builds both on GitHub Actions (**Build** workflow → run → **Artifacts**), for testing between releases.
 
+### Command line
+
+`sidekick` also works in a terminal, without the app and on computers with no screen. The Linux packages include it; for Mac, Windows and servers there's a `sidekick-cli-<version>-<system>` file with each release.
+
+```sh
+sidekick pair                          # pick a device, type its 6 digits
+sidekick send photo.jpg "Pixel 9"
+tar cz folder | sidekick send - --name folder.tar.gz
+sidekick text "https://getsidekick.app" pix
+sidekick receive                       # files, notes and links, until Ctrl+C
+sidekick ping "Pixel 9"
+```
+
+It pairs separately from the app. `sidekick --help` lists everything. A firewall has to let TCP port 53319 in for `receive`.
+
 ### First launch
 
 Sidekick opens with a short welcome: what it does, a name for this device, the permissions this platform needs (skipped on Windows), a theme, and how to pair your other device. It shows once; everything in it can be changed later in Settings.

@@ -334,7 +334,7 @@ class AppState extends ChangeNotifier {
   String? selectedId;
   String? networkError;
 
-  late final InputInjector input = InputInjector.forCurrentPlatform();
+  late final InputInjector input = inputForCurrentPlatform();
   late final FileService files;
   late final SidekickServer server;
 
@@ -358,7 +358,7 @@ class AppState extends ChangeNotifier {
 
   /// AirDrop-style direct Wi-Fi: Bluetooth hands over a hotspot's name and
   /// password, then everything runs over Wi-Fi.
-  final directLink = DirectLink.forCurrentPlatform();
+  final directLink = directLinkForCurrentPlatform();
   final Map<String, Future<bool>> _directConnecting = {};
   final Map<String, Timer> _directIdle = {};
 

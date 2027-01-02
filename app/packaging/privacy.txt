@@ -27,6 +27,11 @@ WHAT SIDEKICK KEEPS ON YOUR DEVICE
   Windows, a file only your user account can read on the Mac, and the
   desktop's keyring (Secret Service) on Linux. On Linux, "Open when you
   log in" is a small file in ~/.config/autostart.
+- If you use the command line (the "sidekick" command): its own name, key
+  and paired devices, in a file only your user account can read
+  (~/.config/sidekick-cli on Linux, Library/Application Support/Sidekick
+  CLI on the Mac, AppData\Roaming\Sidekick CLI on Windows). Delete that
+  folder to remove them. It talks only to your devices, never to GitHub.
 - Its own security identity: a certificate and private key made on the
   device when Sidekick first starts.
 - Files you receive, in the folder you choose. On iPhone and Android,

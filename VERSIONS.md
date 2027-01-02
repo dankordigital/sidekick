@@ -4,6 +4,12 @@ Every release, newest first, with its biggest features and fixes. Add an
 entry here with each release (see "Releasing" in `CLAUDE.md`). The history
 starts at 1.1.3.
 
+## 5.2.0 · Sidekick in the terminal
+- **A command line** for Linux, Mac and Windows: `sidekick pair`, `devices`, `send`, `text`, `receive`, `ping`, `unpair`. It works without the app and on a computer with no screen, and takes pipes (`tar cz folder | sidekick send - --name folder.tar.gz`). The same encryption and pairing as the app, as a device of its own.
+- The Linux packages include it: `sidekick` opens the app, `sidekick send …` is the command line. Mac, Windows and servers: the `sidekick-cli` files.
+- Paired devices can send to it while `sidekick receive` runs, but never browse or control the computer through it.
+- If an update can't be put in place, Sidekick opens again as it was.
+
 ## 5.1.5 · Videos open in the gallery too
 - **Open on a received video** (Android) shows it in the same gallery as your photos, never in a file manager.
 

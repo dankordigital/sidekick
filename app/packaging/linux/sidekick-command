@@ -1,0 +1,9 @@
+#!/bin/sh
+# The `sidekick` command (and the AppImage): by itself it opens the app, with
+# a command (`sidekick send photo.jpg`) it's the command line, which needs
+# no screen.
+HERE="$(dirname "$(readlink -f "$0")")"
+case "${1:-}" in
+  '' | --hidden) exec "$HERE/sidekick" "$@" ;;
+  *) exec "$HERE/sidekick-cli" "$@" ;;
+esac

@@ -23,7 +23,7 @@ sha256sums_aarch64=('SKIP')
 package() {
   install -d "$pkgdir/opt" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
   cp -a "$srcdir/sidekick" "$pkgdir/opt/sidekick"
-  ln -s /opt/sidekick/sidekick "$pkgdir/usr/bin/sidekick"
+  ln -s /opt/sidekick/sidekick-command "$pkgdir/usr/bin/sidekick"
   install -Dm644 "$srcdir/sidekick/dev.sidekick.sidekick.png" \
     "$pkgdir/usr/share/icons/hicolor/512x512/apps/dev.sidekick.sidekick.png"
   sed 's|^Exec=.*|Exec=/opt/sidekick/sidekick|' "$srcdir/sidekick/dev.sidekick.sidekick.desktop" \

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Packages the Linux build for (almost) every distribution, from app/:
 #   packaging/linux/package.sh 4.0.1
-# Needs `flutter build linux --release` first. Writes build/dist/:
+# Needs `flutter build linux --release` and tool/build_cli.sh V first.
+# Writes build/dist/:
 #   Sidekick-V-linux-ARCH.tar.gz   any distribution: unpack, run ./sidekick
 #   Sidekick-V-linux-ARCH.AppImage any distribution: chmod +x, run
 #   Sidekick-V-linux-ARCH.deb      Debian, Ubuntu, Mint, Pop!_OS, elementary…
 #   Sidekick-V-linux-ARCH.rpm      Fedora, openSUSE, RHEL, Rocky, Alma…
 #   PKGBUILD                       Arch, Manjaro, EndeavourOS (makepkg -si)
+#   sidekick-cli-V-linux-ARCH.tar.gz  only the command line (servers, no desktop)
 # ARCH is x64 or arm64, from the machine it runs on.
 set -euo pipefail
 
@@ -25,16 +27,21 @@ mkdir -p "$OUT"
 APP=build/pkg/sidekick
 rm -rf build/pkg && mkdir -p build/pkg
 cp -r "$BUNDLE" "$APP"
+# The command line goes in every package, next to the app.
+cp build/cli/bundle/bin/sidekick "$APP/sidekick-cli"
+cp "$HERE/sidekick-command" "$APP/"
 cp "$HERE/dev.sidekick.sidekick.desktop" "$HERE/dev.sidekick.sidekick.png" "$APP/"
 
 # .tar.gz
 tar -C build/pkg -czf "$OUT/$NAME.tar.gz" sidekick
+tar -C build/cli/bundle/bin -czf "$OUT/sidekick-cli-$V-linux-$ARCH.tar.gz" sidekick
 
 # A root with /opt/sidekick, a launcher and the icon (the .deb and .rpm).
 ROOT=build/pkg/root
 mkdir -p "$ROOT/opt" "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/icons/hicolor/512x512/apps"
 cp -r "$BUNDLE" "$ROOT/opt/sidekick"
-ln -s /opt/sidekick/sidekick "$ROOT/usr/bin/sidekick"
+cp "$APP/sidekick-cli" "$APP/sidekick-command" "$ROOT/opt/sidekick/"
+ln -s /opt/sidekick/sidekick-command "$ROOT/usr/bin/sidekick"
 sed 's|^Exec=.*|Exec=/opt/sidekick/sidekick|' "$HERE/dev.sidekick.sidekick.desktop" \
   > "$ROOT/usr/share/applications/dev.sidekick.sidekick.desktop"
 cp "$HERE/dev.sidekick.sidekick.png" "$ROOT/usr/share/icons/hicolor/512x512/apps/"
@@ -62,12 +69,7 @@ fi
 if [ -z "${SKIP_APPIMAGE:-}" ]; then
 DIR=build/pkg/Sidekick.AppDir
 cp -a "$APP" "$DIR"
-cat > "$DIR/AppRun" << 'EOF'
-#!/bin/sh
-HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/sidekick" "$@"
-EOF
-chmod +x "$DIR/AppRun"
+mv "$DIR/sidekick-command" "$DIR/AppRun"
 cp "$HERE/dev.sidekick.sidekick.png" "$DIR/.DirIcon"
 TOOL="build/appimagetool-$AI.AppImage"
 if [ ! -x "$TOOL" ]; then

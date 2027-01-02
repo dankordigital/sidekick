@@ -11,8 +11,8 @@ import 'package:shelf_router/shelf_router.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 
 import '../platform/files.dart';
-import '../platform/hotspot.dart';
-import '../platform/input.dart';
+import 'direct_link.dart';
+import 'input.dart';
 import 'ble_protocol.dart';
 import 'crypto.dart';
 import 'models.dart';

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../cli/store.dart' show cliHome;
 import '../core/models.dart';
 import '../core/host.dart';
 
@@ -25,6 +26,7 @@ class FileService {
   /// everything else.
   late final List<String> _private = [
     ..._extraPrivate,
+    if (!Host.isWeb && !Host.isAndroid && !Host.isIOS) cliHome().path,
     for (final d in [
       '.ssh',
       '.gnupg',
@@ -42,6 +44,7 @@ class FileService {
       '.config/BraveSoftware',
       '.config/microsoft-edge',
       '.config/sidekick',
+      '.config/sidekick-cli',
       '.local/share/dev.sidekick.sidekick',
       'Library/Keychains',
       'Library/Cookies',
@@ -50,6 +53,7 @@ class FileService {
       'Library/Application Support/BraveSoftware',
       'Library/Application Support/Microsoft Edge',
       'Library/Application Support/dev.sidekick.sidekick',
+      'Library/Application Support/Sidekick CLI',
       'Library/Containers/dev.sidekick.sidekick',
       'Library/Safari',
       'AppData/Roaming/Microsoft/Credentials',
@@ -60,6 +64,7 @@ class FileService {
       'AppData/Local/Microsoft/Edge/User Data',
       'AppData/Local/BraveSoftware',
       'AppData/Roaming/Sidekick',
+      'AppData/Roaming/Sidekick CLI',
       'AppData/Roaming/dev.sidekick',
       'Android/data',
       'Android/obb',

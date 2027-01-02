@@ -5,6 +5,15 @@ a new session. Newest first. For how things work, read `CLAUDE.md` (the
 detailed developer notes; every release is in `VERSIONS.md`) and
 `ARCHITECTURE.md` (the big picture).
 
+## 2 January 2027: a command line (5.2.0)
+
+- Asked for in a TikTok comment ("pretty good if it has a cli"). `sidekick
+  send/receive/pair/…`, a pure Dart program sharing the app's core (see
+  "Command line" in `CLAUDE.md`). To let the core build without Flutter,
+  `DirectLink` and the input protocol moved to `core/direct_link.dart` and
+  `core/input.dart`. Also left in from before: an update that can't be put in
+  place opens Sidekick again as it was.
+
 ## 25 December 2026: the gallery on every phone, the 404 page's videos on iPhones
 
 - App (5.1.4), from the owner's Nothing Phone: "Photos & videos" opened the
